@@ -10,6 +10,10 @@ Arcade Vault — a platform to play games online and compete for high scores (pe
 
 Built with Spec Driven Design using the `/spec` and `/spec-impl` workflow from the [fernando-skills](https://github.com/Klerith/fernando-skills) skill pack (installed via `npx skills@latest add Klerith/fernando-skills`). Look for specs before implementing features that seem to already have a design.
 
+## Skills
+
+Usa siempre /frontend-design para diseñar antes de implementar, las interfaces de usuario y obtener una propuesta de diseño con imágenes, tipografía, estilos, etc.
+
 ## Commands
 
 - `npm run dev` — start the dev server (Next.js App Router)
