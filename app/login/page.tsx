@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { setAvUser } from "@/lib/av-user";
 
 export default function Login() {
   const router = useRouter();
@@ -10,22 +11,14 @@ export default function Login() {
   const [pass, setPass] = useState("");
   const [email, setEmail] = useState("");
 
-  const saveUser = (u: { name: string } | null) => {
-    if (u) {
-      localStorage.setItem("av_user", JSON.stringify(u));
-    } else {
-      localStorage.removeItem("av_user");
-    }
-  };
-
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    saveUser({ name: (user || "PLAYER1").toUpperCase().slice(0, 10) });
+    setAvUser({ name: (user || "PLAYER1").toUpperCase().slice(0, 10) });
     router.push("/");
   };
 
   const playAsGuest = () => {
-    saveUser(null);
+    setAvUser(null);
     router.push("/");
   };
 

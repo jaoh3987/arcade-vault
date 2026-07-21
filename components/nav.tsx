@@ -2,24 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-
-interface StoredUser {
-  name: string;
-}
+import { useState } from "react";
+import { setAvUser, useAvUser } from "@/lib/av-user";
 
 export default function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [user, setUser] = useState<StoredUser | null>(null);
-
-  useEffect(() => {
-    try {
-      setUser(JSON.parse(localStorage.getItem("av_user") || "null"));
-    } catch {
-      setUser(null);
-    }
-  }, [pathname]);
+  const user = useAvUser();
 
   const isActive = (name: "biblioteca" | "salon") => {
     if (name === "biblioteca") return pathname === "/" || pathname.startsWith("/juegos");
@@ -29,8 +18,7 @@ export default function Nav() {
   const close = () => setOpen(false);
 
   const handleSignOut = () => {
-    localStorage.removeItem("av_user");
-    setUser(null);
+    setAvUser(null);
     close();
   };
 

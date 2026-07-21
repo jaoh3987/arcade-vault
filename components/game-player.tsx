@@ -3,29 +3,20 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Game } from "@/lib/data";
-
-interface StoredUser {
-  name: string;
-}
+import { useAvUser } from "@/lib/av-user";
 
 export default function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
+  const avUser = useAvUser();
   const [score, setScore] = useState(0);
   const [lives] = useState(3);
-  const [level, setLevel] = useState(1);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
-  const [name, setName] = useState("INVITADO");
+  const [customName, setCustomName] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => {
-    try {
-      const u: StoredUser | null = JSON.parse(localStorage.getItem("av_user") || "null");
-      if (u?.name) setName(u.name);
-    } catch {
-      // ignore malformed storage
-    }
-  }, []);
+  const level = 1 + Math.floor(score / 2500);
+  const name = customName ?? avUser?.name ?? "INVITADO";
 
   useEffect(() => {
     if (over || paused) return;
@@ -33,14 +24,9 @@ export default function GamePlayer({ game }: { game: Game }) {
     return () => clearInterval(t);
   }, [over, paused]);
 
-  useEffect(() => {
-    if (score > 0 && score % 2500 < 100) setLevel((l) => l + 1);
-  }, [score]);
-
   const endGame = () => setOver(true);
   const restart = () => {
     setScore(0);
-    setLevel(1);
     setPaused(false);
     setOver(false);
     setSaved(false);
@@ -134,7 +120,7 @@ export default function GamePlayer({ game }: { game: Game }) {
               <div className="input-row">
                 <input
                   value={name}
-                  onChange={(e) => setName(e.target.value.toUpperCase().slice(0, 10))}
+                  onChange={(e) => setCustomName(e.target.value.toUpperCase().slice(0, 10))}
                   placeholder="TUS INICIALES"
                 />
                 <button className="btn yellow" onClick={saveScore}>
