@@ -8,12 +8,22 @@ export interface StoredUser {
 
 const CHANGE_EVENT = "av_user-change";
 
+// useSyncExternalStore requires a stable reference when the underlying data
+// hasn't changed, or it re-renders forever. Cache by the raw string so we
+// only parse (and return a new object) when localStorage actually changes.
+let cachedRaw: string | null = null;
+let cachedUser: StoredUser | null = null;
+
 function readAvUser(): StoredUser | null {
+  const raw = localStorage.getItem("av_user");
+  if (raw === cachedRaw) return cachedUser;
+  cachedRaw = raw;
   try {
-    return JSON.parse(localStorage.getItem("av_user") || "null");
+    cachedUser = raw ? JSON.parse(raw) : null;
   } catch {
-    return null;
+    cachedUser = null;
   }
+  return cachedUser;
 }
 
 function subscribe(callback: () => void) {

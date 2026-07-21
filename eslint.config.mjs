@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Reference source material for porting, not shipped app code.
+    "references/**",
   ]),
 ]);
 
