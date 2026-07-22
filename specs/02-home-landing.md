@@ -1,6 +1,6 @@
 # 02 — Home Landing
 
-**Estado:** Approved
+**Estado:** Implementado
 **Dependencias:** 01-mvp-visual (portó Nav, globals.css, rutas base y lib/data.ts; este spec los reemplaza/extiende)
 **Fecha:** 2026-07-21
 
@@ -61,19 +61,19 @@ No se introduce ningún dato nuevo. La landing reutiliza `GAMES` de `lib/data.ts
 
 ## Criterios de aceptación
 
-- [ ] `npm run build` y `npm run lint` pasan sin errores.
-- [ ] `/` renderiza la landing nueva: hero con siluetas animadas, sección "¿POR QUÉ ARCADE VAULT?", rail "JUEGOS DISPONIBLES AHORA" con 6 juegos de `GAMES`, sección de stats, "ACTIVIDAD EN VIVO" (ticker + top jugadores), "PRECIOS" y CTA final — visualmente equivalente al template original.
-- [ ] Las secciones con clase `reveal` aparecen animadas al hacer scroll hasta ellas (no todas visibles de golpe al cargar).
-- [ ] En la landing, "EXPLORAR JUEGOS" y "VER TODOS LOS JUEGOS →" navegan a `/biblioteca`; "CREAR CUENTA" y "EMPEZAR GRATIS →" navegan a `/login`; cada tarjeta del rail navega a `/juegos/[id]`; "VER SALÓN →" navega a `/salon-de-la-fama`.
-- [ ] `/biblioteca` muestra el mismo grid, buscador y filtros que antes funcionaban en `/` (sin regresión funcional del spec 01).
-- [ ] `/acerca-de` muestra hero de misión, highlights, banner divisor animado y formulario de contacto; enviar el formulario vacío dispara la animación de "shake" sin enviar nada; completarlo y enviarlo muestra la confirmación tipo terminal con el nombre ingresado.
-- [ ] El Nav muestra 4 links en este orden: Inicio, Biblioteca, Salón de la Fama, Acerca de — presentes tanto en el nav de escritorio como en el panel móvil (hamburguesa).
-- [ ] El link activo en el Nav se resalta correctamente en `/`, `/biblioteca` (incluyendo `/juegos/*`), `/salon-de-la-fama` y `/acerca-de`.
-- [ ] "VOLVER AL VAULT" en `/juegos/[id]` y en `/salon-de-la-fama` navegan a `/biblioteca` (no a `/`).
-- [ ] Completar login (o "jugar como invitado") redirige a `/biblioteca` (no a `/`).
-- [ ] El contador de créditos y el botón de sesión del Nav siguen funcionando igual que en el spec 01 en las 7 rutas de la app.
-- [ ] Ninguna pantalla existente (`/juegos/[id]`, `/juegos/[id]/jugar`, `/login`, `/salon-de-la-fama`) presenta regresiones visuales tras reemplazar `globals.css`.
-- [ ] Una vez terminada la implementación, se ejecutan pruebas end-to-end con el MCP de Playwright recorriendo `/`, `/biblioteca`, `/acerca-de`, `/salon-de-la-fama`, `/juegos/[id]`, `/juegos/[id]/jugar` y `/login` en viewport desktop y mobile, verificando navegación del Nav (4 links + menú móvil), los redirects "volver al vault" → `/biblioteca`, y el flujo del formulario de contacto (vacío → shake, completo → confirmación).
+- [x] `npm run build` y `npm run lint` pasan sin errores.
+- [x] `/` renderiza la landing nueva: hero con siluetas animadas, sección "¿POR QUÉ ARCADE VAULT?", rail "JUEGOS DISPONIBLES AHORA" con 6 juegos de `GAMES`, sección de stats, "ACTIVIDAD EN VIVO" (ticker + top jugadores), "PRECIOS" y CTA final — visualmente equivalente al template original.
+- [x] Las secciones con clase `reveal` aparecen animadas al hacer scroll hasta ellas (no todas visibles de golpe al cargar).
+- [x] En la landing, "EXPLORAR JUEGOS" y "VER TODOS LOS JUEGOS →" navegan a `/biblioteca`; "CREAR CUENTA" y "EMPEZAR GRATIS →" navegan a `/login`; cada tarjeta del rail navega a `/juegos/[id]`; "VER SALÓN →" navega a `/salon-de-la-fama`.
+- [x] `/biblioteca` muestra el mismo grid, buscador y filtros que antes funcionaban en `/` (sin regresión funcional del spec 01).
+- [x] `/acerca-de` muestra hero de misión, highlights, banner divisor animado y formulario de contacto; enviar el formulario vacío dispara la animación de "shake" sin enviar nada; completarlo y enviarlo muestra la confirmación tipo terminal con el nombre ingresado.
+- [x] El Nav muestra 4 links en este orden: Inicio, Biblioteca, Salón de la Fama, Acerca de — presentes tanto en el nav de escritorio como en el panel móvil (hamburguesa).
+- [x] El link activo en el Nav se resalta correctamente en `/`, `/biblioteca` (incluyendo `/juegos/*`), `/salon-de-la-fama` y `/acerca-de`.
+- [x] "VOLVER AL VAULT" en `/juegos/[id]` y en `/salon-de-la-fama` navegan a `/biblioteca` (no a `/`).
+- [x] Completar login (o "jugar como invitado") redirige a `/biblioteca` (no a `/`).
+- [x] El contador de créditos y el botón de sesión del Nav siguen funcionando igual que en el spec 01 en las 7 rutas de la app.
+- [x] Ninguna pantalla existente (`/juegos/[id]`, `/juegos/[id]/jugar`, `/login`, `/salon-de-la-fama`) presenta regresiones visuales tras reemplazar `globals.css`.
+- [x] Una vez terminada la implementación, se ejecutan pruebas end-to-end con el MCP de Playwright recorriendo `/`, `/biblioteca`, `/acerca-de`, `/salon-de-la-fama`, `/juegos/[id]`, `/juegos/[id]/jugar` y `/login` en viewport desktop y mobile, verificando navegación del Nav (4 links + menú móvil), los redirects "volver al vault" → `/biblioteca`, y el flujo del formulario de contacto (vacío → shake, completo → confirmación).
 
 ## Decisiones tomadas y descartadas
 
