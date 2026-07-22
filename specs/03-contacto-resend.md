@@ -1,6 +1,6 @@
 # SPEC 03 — Envío de correo real en /acerca-de con Resend
 
-> **Estado:** Approved
+> **Estado:** Implementado
 > **Depende de:** SPEC 02 (creó `/acerca-de` con formulario de contacto 100% simulado)
 > **Fecha:** 2026-07-21
 > **Objetivo:** Reemplazar el envío simulado del formulario de contacto en `/acerca-de` por un envío real de correo usando Resend, mediante un Server Action con validación de servidor y manejo de estados de carga/error.
@@ -69,15 +69,15 @@ export async function sendContactEmail(
 
 ## Criterios de aceptación
 
-- [ ] `npm run build` y `npm run lint` pasan sin errores.
-- [ ] `.env.example` existe en la raíz con `RESEND_API_KEY`, `CONTACT_TO_EMAIL` y `CONTACT_FROM_EMAIL` documentadas (sin valores reales).
-- [ ] Enviar el formulario con campos vacíos dispara la animación de "shake" y no invoca el Server Action (no hay intento de envío a Resend).
-- [ ] Enviar el formulario completo con credenciales de Resend válidas en `.env.local` hace que llegue un correo real a `CONTACT_TO_EMAIL`, con asunto "Nuevo mensaje de contacto — Arcade Vault" y el nombre/email/mensaje del formulario en el cuerpo.
-- [ ] El correo recibido tiene `replyTo` configurado con el email ingresado en el formulario.
-- [ ] Mientras se espera la respuesta del Server Action, el botón cambia a "ENVIANDO…" y queda deshabilitado (no se puede hacer doble submit).
-- [ ] Si el envío es exitoso, se muestra la UI de confirmación tipo terminal ya existente, con el nombre ingresado.
-- [ ] Si el envío falla (ej. API key inválida), el formulario permanece visible con los datos ingresados intactos y se muestra un mensaje de error tipo terminal, permitiendo reintentar sin perder lo escrito.
-- [ ] Las variables `RESEND_API_KEY`, `CONTACT_TO_EMAIL` y `CONTACT_FROM_EMAIL` se leen solo desde el Server Action (`app/acerca-de/actions.ts`), nunca expuestas al cliente.
+- [x] `npm run build` y `npm run lint` pasan sin errores.
+- [x] `.env.example` existe en la raíz con `RESEND_API_KEY`, `CONTACT_TO_EMAIL` y `CONTACT_FROM_EMAIL` documentadas (sin valores reales).
+- [x] Enviar el formulario con campos vacíos dispara la animación de "shake" y no invoca el Server Action (no hay intento de envío a Resend).
+- [x] Enviar el formulario completo con credenciales de Resend válidas en `.env.local` hace que llegue un correo real a `CONTACT_TO_EMAIL`, con asunto "Nuevo mensaje de contacto — Arcade Vault" y el nombre/email/mensaje del formulario en el cuerpo.
+- [x] El correo recibido tiene `replyTo` configurado con el email ingresado en el formulario.
+- [x] Mientras se espera la respuesta del Server Action, el botón cambia a "ENVIANDO…" y queda deshabilitado (no se puede hacer doble submit).
+- [x] Si el envío es exitoso, se muestra la UI de confirmación tipo terminal ya existente, con el nombre ingresado.
+- [x] Si el envío falla (ej. API key inválida), el formulario permanece visible con los datos ingresados intactos y se muestra un mensaje de error tipo terminal, permitiendo reintentar sin perder lo escrito.
+- [x] Las variables `RESEND_API_KEY`, `CONTACT_TO_EMAIL` y `CONTACT_FROM_EMAIL` se leen solo desde el Server Action (`app/acerca-de/actions.ts`), nunca expuestas al cliente.
 
 ## Decisiones tomadas y descartadas
 
