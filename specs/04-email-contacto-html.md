@@ -1,6 +1,6 @@
 # SPEC 04 — Plantilla HTML con estilo del sitio para el correo de contacto
 
-> **Estado:** Approved
+> **Estado:** Implementado
 > **Depende de:** SPEC 03 (envío real de correo con Resend en `/acerca-de`)
 > **Fecha:** 2026-07-21
 > **Objetivo:** Reemplazar el cuerpo de texto plano del correo interno de contacto por una plantilla HTML con el estilo visual de Arcade Vault (fondo oscuro, acentos cian/magenta/dorado, look tipo terminal), manteniendo el texto plano como fallback.
@@ -52,14 +52,14 @@ Recibe los mismos `{ name, email, msg }` ya validados por el Server Action y ret
 
 ## Criterios de aceptación
 
-- [ ] `npm run build` y `npm run lint` pasan sin errores.
-- [ ] `app/acerca-de/email-template.ts` existe y exporta `buildContactEmailHtml(data: ContactFormInput): string`.
-- [ ] El HTML generado usa únicamente estilos inline (sin `<style>` externo ni clases CSS que dependan de `globals.css`).
-- [ ] El HTML generado no referencia `Press Start 2P` ni ningún `@font-face`; usa una fuente monoespaciada web-safe.
-- [ ] El correo interno recibido en `CONTACT_TO_EMAIL` muestra: encabezado "ARCADE VAULT" en cian, un borde/línea decorativa de acento, el nombre y email del remitente, el mensaje con sus saltos de línea preservados, y un footer con el texto de origen + fecha/hora de envío.
-- [ ] El correo recibido conserva el fallback de texto plano (`text`) además del `html`, verificable en el código fuente del correo desde el cliente de email.
-- [ ] El asunto ("Nuevo mensaje de contacto — Arcade Vault"), el `replyTo` y la validación de servidor existentes (spec 03) siguen funcionando sin cambios.
-- [ ] No se agrega ningún envío de correo adicional (ej. auto-respuesta al usuario) — sigue enviándose un único correo, al equipo.
+- [x] `npm run build` y `npm run lint` pasan sin errores.
+- [x] `app/acerca-de/email-template.ts` existe y exporta `buildContactEmailHtml(data: ContactFormInput): string`.
+- [x] El HTML generado usa únicamente estilos inline (sin `<style>` externo ni clases CSS que dependan de `globals.css`).
+- [x] El HTML generado no referencia `Press Start 2P` ni ningún `@font-face`; usa una fuente monoespaciada web-safe.
+- [x] El correo interno recibido en `CONTACT_TO_EMAIL` muestra: encabezado "ARCADE VAULT" en cian, un borde/línea decorativa de acento, el nombre y email del remitente, el mensaje con sus saltos de línea preservados, y un footer con el texto de origen + fecha/hora de envío.
+- [x] El correo recibido conserva el fallback de texto plano (`text`) además del `html`, verificable en el código fuente del correo desde el cliente de email.
+- [x] El asunto ("Nuevo mensaje de contacto — Arcade Vault"), el `replyTo` y la validación de servidor existentes (spec 03) siguen funcionando sin cambios.
+- [x] No se agrega ningún envío de correo adicional (ej. auto-respuesta al usuario) — sigue enviándose un único correo, al equipo.
 
 ## Decisiones tomadas y descartadas
 
