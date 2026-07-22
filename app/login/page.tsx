@@ -14,12 +14,12 @@ export default function Login() {
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setAvUser({ name: (user || "PLAYER1").toUpperCase().slice(0, 10) });
-    router.push("/");
+    router.push("/biblioteca");
   };
 
   const playAsGuest = () => {
     setAvUser(null);
-    router.push("/");
+    router.push("/biblioteca");
   };
 
   return (
