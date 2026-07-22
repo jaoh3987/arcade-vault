@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { sendContactEmail } from "./actions";
 
 function useReveal() {
   useEffect(() => {
@@ -91,15 +92,25 @@ export default function AcercaDePage() {
   const [form, setForm] = useState<ContactForm>({ name: "", email: "", msg: "" });
   const [sent, setSent] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim() || !form.msg.trim()) {
       setShake(true);
       setTimeout(() => setShake(false), 400);
       return;
     }
-    setSent(form.name.trim());
+    setError(null);
+    setSending(true);
+    const result = await sendContactEmail(form);
+    setSending(false);
+    if (result.ok) {
+      setSent(form.name.trim());
+    } else {
+      setError(result.error);
+    }
   };
 
   return (
@@ -190,9 +201,30 @@ export default function AcercaDePage() {
                     placeholder="Cuéntanos qué tienes en mente…"
                   />
                 </div>
-                <button className="btn xl press" type="submit" style={{ width: "100%" }}>
-                  ▶ ENVIAR MENSAJE
+                <button
+                  className="btn xl press"
+                  type="submit"
+                  style={{ width: "100%" }}
+                  disabled={sending}
+                >
+                  {sending ? "ENVIANDO…" : "▶ ENVIAR MENSAJE"}
                 </button>
+                {error && (
+                  <div className="terminal-success" style={{ marginTop: 16 }}>
+                    <div className="term-bar">
+                      <span className="dot r" />
+                      <span className="dot y" />
+                      <span className="dot g" />
+                      <span className="term-title">VAULT-OS // TERMINAL</span>
+                    </div>
+                    <div className="term-body">
+                      <div className="line">
+                        <span className="prompt">vault@arcade:~$</span> ./send_message --to=team
+                      </div>
+                      <div className="line">[FAIL] {error}</div>
+                    </div>
+                  </div>
+                )}
               </>
             ) : (
               <div className="terminal-success">
