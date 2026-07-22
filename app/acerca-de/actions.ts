@@ -1,6 +1,7 @@
 "use server";
 
 import { Resend } from "resend";
+import { buildContactEmailHtml } from "./email-template";
 
 export interface ContactFormInput {
   name: string;
@@ -34,6 +35,7 @@ export async function sendContactEmail(
       replyTo: email,
       subject: "Nuevo mensaje de contacto — Arcade Vault",
       text: `Nombre: ${name}\nEmail: ${email}\n\nMensaje:\n${msg}`,
+      html: buildContactEmailHtml({ name, email, msg }),
     });
 
     if (error) {
