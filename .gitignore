@@ -41,5 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 # playwright screenshots (verificaciones visuales manuales/MCP)
-.playwright-screenshots/
+.playwright-screenshots/*
+!.playwright-screenshots/.gitkeep
 .playwright-mcp/
