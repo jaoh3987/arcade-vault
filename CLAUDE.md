@@ -23,6 +23,11 @@ Usa siempre /frontend-design para diseñar antes de implementar, las interfaces 
 
 No test runner is configured yet.
 
+## Code style
+
+- A `PostToolUse` hook (`.claude/hooks/format-on-create.mjs`, registered in `.claude/settings.json`) auto-runs Prettier (and ESLint `--fix` for JS/TS files) on every file written or edited. Formatting is handled automatically — don't hand-format.
+- Document functions and non-trivial variables with comments (JSDoc-style for TS/JS) as you write them. This is a convention, not something the hook can enforce — it requires understanding what the code does.
+
 ## Architecture
 
 - **App Router only** (`app/`) — no Pages Router. Root layout at `app/layout.tsx`, home page at `app/page.tsx`.
