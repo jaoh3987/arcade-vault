@@ -1,12 +1,9 @@
 "use client";
-
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATS, GAMES, type Game } from "@/lib/data";
-
 function GameCard({ game, onSelect }: { game: Game; onSelect: (game: Game) => void }) {
   const tiltRef = useRef<HTMLDivElement>(null);
-
   const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = tiltRef.current;
     if (!el) return;
@@ -15,13 +12,11 @@ function GameCard({ game, onSelect }: { game: Game; onSelect: (game: Game) => vo
     const py = (e.clientY - r.top) / r.height - 0.5;
     el.style.transform = `translateY(-6px) rotateX(${-py * 6}deg) rotateY(${px * 8}deg)`;
   };
-
   const onLeave = () => {
     const el = tiltRef.current;
     if (!el) return;
     el.style.transform = "";
   };
-
   return (
     <div
       ref={tiltRef}
@@ -56,20 +51,16 @@ function GameCard({ game, onSelect }: { game: Game; onSelect: (game: Game) => vo
     </div>
   );
 }
-
 export default function BibliotecaPage() {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<(typeof CATS)[number]>("TODOS");
-
   const filtered = useMemo(() => {
     return GAMES.filter(
       (g) => (cat === "TODOS" || g.cat === cat) && g.title.toLowerCase().includes(q.toLowerCase())
     );
   }, [q, cat]);
-
   const goToGame = (game: Game) => router.push(`/juegos/${game.id}`);
-
   return (
     <div className="fade-in">
       <section className="av-hero">
@@ -78,7 +69,6 @@ export default function BibliotecaPage() {
           INSERTA UNA MONEDA PARA JUGAR <span className="blink">_</span>
         </div>
       </section>
-
       <div className="av-filters">
         <div className="av-search">
           <span className="ico">⌕</span>
@@ -96,7 +86,6 @@ export default function BibliotecaPage() {
           ))}
         </div>
       </div>
-
       <div className="av-grid">
         {filtered.map((g) => (
           <GameCard key={g.id} game={g} onSelect={goToGame} />

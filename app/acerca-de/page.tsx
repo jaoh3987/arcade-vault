@@ -1,8 +1,6 @@
 "use client";
-
 import { useEffect, useState } from "react";
 import { sendContactEmail } from "./actions";
-
 function useReveal() {
   useEffect(() => {
     const els = document.querySelectorAll(".reveal");
@@ -21,7 +19,6 @@ function useReveal() {
     return () => io.disconnect();
   }, []);
 }
-
 function HighlightIcon({ kind }: { kind: string }) {
   const C = "currentColor";
   if (kind === "HEART")
@@ -73,28 +70,23 @@ function HighlightIcon({ kind }: { kind: string }) {
     );
   return null;
 }
-
 const HIGHLIGHTS = [
   { i: "HEART", t: "HECHO CON ❤️ PARA JUGADORES", c: "magenta" },
   { i: "BROWSER", t: "JUEGOS EN HTML — CORREN EN CUALQUIER NAVEGADOR", c: "cyan" },
   { i: "PLANT", t: "PROYECTO EN CONSTANTE CRECIMIENTO", c: "green" },
 ] as const;
-
 interface ContactForm {
   name: string;
   email: string;
   msg: string;
 }
-
 export default function AcercaDePage() {
   useReveal();
-
   const [form, setForm] = useState<ContactForm>({ name: "", email: "", msg: "" });
   const [sent, setSent] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim() || !form.msg.trim()) {
@@ -112,7 +104,6 @@ export default function AcercaDePage() {
       setError(result.error);
     }
   };
-
   return (
     <div className="about fade-in">
       {/* ABOUT */}
@@ -124,7 +115,6 @@ export default function AcercaDePage() {
           los arcades que definieron una generación, haciéndolos accesibles para todos, en cualquier lugar
           y sin costo.
         </p>
-
         <div className="highlight-row">
           {HIGHLIGHTS.map((h, i) => (
             <div key={i} className={"highlight " + h.c} style={{ transitionDelay: i * 80 + "ms" }}>
@@ -134,7 +124,6 @@ export default function AcercaDePage() {
           ))}
         </div>
       </section>
-
       {/* divider banner */}
       <div className="about-divider reveal" aria-hidden="true">
         <div className="div-bar" />
@@ -145,7 +134,6 @@ export default function AcercaDePage() {
         </div>
         <div className="div-bar" />
       </div>
-
       {/* CONTACT */}
       <section className="about-contact reveal">
         <div className="contact-grid">
@@ -171,7 +159,6 @@ export default function AcercaDePage() {
               </div>
             </div>
           </div>
-
           <form className={"contact-form" + (shake ? " shake" : "")} onSubmit={onSubmit}>
             {!sent ? (
               <>

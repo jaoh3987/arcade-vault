@@ -1,19 +1,15 @@
 "use client";
-
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { GAMES, seededScores } from "@/lib/data";
 import { useAvUser } from "@/lib/av-user";
-
 export default function HallOfFame() {
   const [tab, setTab] = useState(GAMES[0].id);
   const user = useAvUser();
-
   const rows = useMemo(() => seededScores(tab.length * 23 + 7, 12), [tab]);
   const game = GAMES.find((g) => g.id === tab)!;
   const youRank = user ? Math.floor(8 + (tab.length % 4)) : null;
   const youScore = user ? rows[5]?.score - 2400 : null;
-
   return (
     <div className="av-hall fade-in">
       <div className="hall-head">
@@ -22,7 +18,6 @@ export default function HallOfFame() {
           LOS NOMBRES QUE NUNCA SE BORRAN DE LA PANTALLA
         </p>
       </div>
-
       <div className="hall-tabs">
         {GAMES.map((g) => (
           <button key={g.id} className={"chip" + (tab === g.id ? " active" : "")} onClick={() => setTab(g.id)}>
@@ -30,7 +25,6 @@ export default function HallOfFame() {
           </button>
         ))}
       </div>
-
       <div className="podium">
         <div className="podium-slot silver">
           <div className="rank-num">02</div>
@@ -58,7 +52,6 @@ export default function HallOfFame() {
           <div className="date">{rows[2].date}</div>
         </div>
       </div>
-
       <div className="hall-table">
         <div className="th">
           <div>RANGO</div>
@@ -96,7 +89,6 @@ export default function HallOfFame() {
           </>
         )}
       </div>
-
       <div style={{ textAlign: "center", marginTop: 32 }}>
         <Link href="/biblioteca" className="btn lg">
           VOLVER A LA BIBLIOTECA
