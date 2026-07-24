@@ -1,21 +1,22 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { GAMES, seededScores, type ScoreRow } from "@/lib/data";
-import { useAvUser } from "@/lib/av-user";
+import { GAMES, type ScoreRow } from "@/lib/data";
 import { getTopScores, formatScoreDate } from "@/lib/scores";
 import { createClient } from "@/lib/supabase/client";
 export default function HallOfFame() {
   const [tab, setTab] = useState(GAMES[0].id);
-  const isAsteroides = tab === "asteroides";
-  const user = useAvUser();
-  const mockRows = useMemo(() => seededScores(tab.length * 23 + 7, 12), [tab]);
   // null = todavía cargando; array vacío = cargado sin puntuaciones aún.
   const [realRows, setRealRows] = useState<ScoreRow[] | null>(null);
+  // Reinicia a "cargando" al cambiar de pestaña (patrón de reset de estado derivado del render, no de un efecto).
+  const [loadedTab, setLoadedTab] = useState(tab);
+  if (tab !== loadedTab) {
+    setLoadedTab(tab);
+    setRealRows(null);
+  }
   useEffect(() => {
-    if (!isAsteroides) return;
     let cancelled = false;
-    getTopScores(createClient(), "asteroides", 12).then((entries) => {
+    getTopScores(createClient(), tab, 12).then((entries) => {
       if (cancelled) return;
       setRealRows(
         entries.map((r, i) => ({
@@ -29,13 +30,9 @@ export default function HallOfFame() {
     return () => {
       cancelled = true;
     };
-  }, [isAsteroides]);
-  const rows = isAsteroides ? (realRows ?? []) : mockRows;
-  const showPodium = !isAsteroides || rows.length >= 3;
-  const showYouRow = !isAsteroides && !!user;
-  const game = GAMES.find((g) => g.id === tab)!;
-  const youRank = showYouRow ? Math.floor(8 + (tab.length % 4)) : null;
-  const youScore = showYouRow ? rows[5]?.score - 2400 : null;
+  }, [tab]);
+  const rows = realRows ?? [];
+  const showPodium = rows.length >= 3;
   return (
     <div className="av-hall fade-in">
       <div className="hall-head">
@@ -55,7 +52,7 @@ export default function HallOfFame() {
           </button>
         ))}
       </div>
-      {isAsteroides && rows.length === 0 ? (
+      {rows.length === 0 ? (
         <div
           className="mono"
           style={{
@@ -141,34 +138,6 @@ export default function HallOfFame() {
                 <div className="dt">{r.date}</div>
               </div>
             ))}
-            {showYouRow && (
-              <>
-                <div className="tr you-label">
-                  ▸ TU MEJOR MARCA EN {game.title}
-                </div>
-                <div
-                  className="tr you"
-                  style={{ animationDelay: `${rows.length * 50 + 50}ms` }}
-                >
-                  <div className="rk" style={{ color: "var(--yellow)" }}>
-                    #{String(youRank).padStart(2, "0")}
-                  </div>
-                  <div className="pl" style={{ color: "var(--yellow)" }}>
-                    {user!.name}
-                  </div>
-                  <div
-                    className="sc"
-                    style={{
-                      color: "var(--yellow)",
-                      textShadow: "0 0 6px rgba(245,255,0,0.5)",
-                    }}
-                  >
-                    {(youScore || 9999).toLocaleString("es-ES")}
-                  </div>
-                  <div className="dt">11/05/2026</div>
-                </div>
-              </>
-            )}
           </div>
         </>
       )}

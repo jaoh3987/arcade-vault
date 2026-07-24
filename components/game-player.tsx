@@ -68,22 +68,11 @@ export default function GamePlayer({ game }: { game: Game }) {
     }
   };
   const handleSaveScore = () => {
-    if (isAsteroides) {
-      saveScoreRemote(createClient(), "asteroides", name, score)
-        .then(() => setSaved(true))
-        .catch(() => {
-          // el error queda silenciado; el usuario puede reintentar el guardado
-        });
-      return;
-    }
-    try {
-      const all = JSON.parse(localStorage.getItem("av_scores") || "[]");
-      all.push({ game: game.id, score, name, at: Date.now() });
-      localStorage.setItem("av_scores", JSON.stringify(all));
-    } catch {
-      // ignore storage failure
-    }
-    setSaved(true);
+    saveScoreRemote(createClient(), game.id, name, score)
+      .then(() => setSaved(true))
+      .catch(() => {
+        // el error queda silenciado; el usuario puede reintentar el guardado
+      });
   };
   return (
     <div className="av-player fade-in">
