@@ -1,6 +1,6 @@
 # SPEC 07 — Leaderboard real para todos los juegos + vista de tabla en Biblioteca
 
-> **Estado:** Approved
+> **Estado:** Implementado
 > **Depende de:** [05-supabase-conexion-base](./05-supabase-conexion-base.md), [06-asteroids-jugable](./06-asteroids-jugable.md) (reutiliza la tabla `scores` y `lib/scores.ts` ya existentes)
 > **Fecha:** 2026-07-23
 > **Objetivo:** Generalizar el guardado y los leaderboards reales de Supabase (hoy exclusivos de ASTEROIDES) a todos los juegos del catálogo, y añadir una vista de tabla ordenable como alternativa a la grilla de tarjetas en `/biblioteca`.
@@ -55,18 +55,18 @@ type SortDir = "asc" | "desc";
 
 ## Criterios de aceptación
 
-- [ ] `npm run build` y `npm run lint` pasan sin errores.
-- [ ] Al terminar cualquier partida (ASTEROIDES o cualquier juego mock) y pulsar "GUARDAR PUNTUACIÓN", se inserta una fila nueva en la tabla `scores` de Supabase con el `game_id` correspondiente.
-- [ ] Ningún juego escribe puntuaciones en `localStorage` (`av_scores`) tras este spec; el código que lo hacía fue eliminado de `game-player.tsx`.
-- [ ] `/juegos/[id]` (detalle) muestra hasta 10 filas del leaderboard real (`getTopScores`) para cualquier `id` del catálogo, no solo `"asteroides"`.
-- [ ] Cada pestaña de `/salon-de-la-fama` (no solo ASTEROIDES) muestra podio y tabla con datos reales de `scores` (hasta 12 filas), con un estado "CARGANDO PUNTUACIONES…" mientras carga y "AÚN NO HAY PUNTUACIONES GUARDADAS" cuando el resultado es vacío.
-- [ ] La fila "TU MEJOR MARCA" ya no aparece en ninguna pestaña de `/salon-de-la-fama`.
-- [ ] `/biblioteca` tiene un control visible para alternar entre vista de grilla (actual) y vista de tabla.
-- [ ] La vista de tabla muestra columnas título, categoría, mejor puntuación y jugadas, y clicar un header ordena por esa columna, alternando ascendente/descendente en clicks sucesivos.
-- [ ] La columna "jugadas" ordena por su valor numérico real (ej. `9.1K` antes que `12.4K`), no alfabéticamente.
-- [ ] El filtro de búsqueda por texto y el filtro de categoría de `/biblioteca` siguen aplicando correctamente tanto en la vista de grilla como en la de tabla.
-- [ ] Seleccionar una fila de la tabla navega al detalle del juego, igual que hacer click en su tarjeta en la vista de grilla.
-- [ ] `game.best` ("MEJOR PUNTUACIÓN"/"Mejor global") sigue mostrando el valor mock de `lib/data.ts` en tarjetas, tabla y detalle — no se conecta al máximo real de `scores`.
+- [x] `npm run build` y `npm run lint` pasan sin errores.
+- [x] Al terminar cualquier partida (ASTEROIDES o cualquier juego mock) y pulsar "GUARDAR PUNTUACIÓN", se inserta una fila nueva en la tabla `scores` de Supabase con el `game_id` correspondiente.
+- [x] Ningún juego escribe puntuaciones en `localStorage` (`av_scores`) tras este spec; el código que lo hacía fue eliminado de `game-player.tsx`.
+- [x] `/juegos/[id]` (detalle) muestra hasta 10 filas del leaderboard real (`getTopScores`) para cualquier `id` del catálogo, no solo `"asteroides"`.
+- [x] Cada pestaña de `/salon-de-la-fama` (no solo ASTEROIDES) muestra podio y tabla con datos reales de `scores` (hasta 12 filas), con un estado "CARGANDO PUNTUACIONES…" mientras carga y "AÚN NO HAY PUNTUACIONES GUARDADAS" cuando el resultado es vacío.
+- [x] La fila "TU MEJOR MARCA" ya no aparece en ninguna pestaña de `/salon-de-la-fama`.
+- [x] `/biblioteca` tiene un control visible para alternar entre vista de grilla (actual) y vista de tabla.
+- [x] La vista de tabla muestra columnas título, categoría, mejor puntuación y jugadas, y clicar un header ordena por esa columna, alternando ascendente/descendente en clicks sucesivos.
+- [x] La columna "jugadas" ordena por su valor numérico real (ej. `9.1K` antes que `12.4K`), no alfabéticamente.
+- [x] El filtro de búsqueda por texto y el filtro de categoría de `/biblioteca` siguen aplicando correctamente tanto en la vista de grilla como en la de tabla.
+- [x] Seleccionar una fila de la tabla navega al detalle del juego, igual que hacer click en su tarjeta en la vista de grilla.
+- [x] `game.best` ("MEJOR PUNTUACIÓN"/"Mejor global") sigue mostrando el valor mock de `lib/data.ts` en tarjetas, tabla y detalle — no se conecta al máximo real de `scores`.
 
 ## Decisiones tomadas y descartadas
 

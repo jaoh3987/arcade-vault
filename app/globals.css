@@ -1609,6 +1609,11 @@ a {
   }
 }
 
+.av-table-wrap {
+  max-width: 1320px;
+  margin: 32px auto 80px;
+  padding: 0 32px;
+}
 .games-table {
   border: 1px solid var(--line);
   background: var(--bg-2);
@@ -1689,6 +1694,9 @@ a {
     display: none;
   }
   .av-grid {
+    padding: 0 16px;
+  }
+  .av-table-wrap {
     padding: 0 16px;
   }
   .av-hero {

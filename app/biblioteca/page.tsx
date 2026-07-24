@@ -123,6 +123,7 @@ export default function BibliotecaPage() {
       </div>
       {filtered.length === 0 ? (
         <div
+          className="av-table-wrap"
           style={{
             textAlign: "center",
             padding: 80,
@@ -142,7 +143,9 @@ export default function BibliotecaPage() {
           <div>Intenta otra búsqueda o categoría.</div>
         </div>
       ) : view === "table" ? (
-        <GamesTable games={filtered} onSelect={goToGame} />
+        <div className="av-table-wrap">
+          <GamesTable games={filtered} onSelect={goToGame} />
+        </div>
       ) : (
         <div className="av-grid">
           {filtered.map((g) => (
