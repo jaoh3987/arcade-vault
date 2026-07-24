@@ -1,6 +1,6 @@
 # SPEC 06 — Asteroids jugable (ASTEROIDES)
 
-> **Estado:** APROBADO
+> **Estado:** IMPLEMENTADO
 > **Depende de:** [05-supabase-conexion-base](./05-supabase-conexion-base.md) (usa `lib/supabase/client.ts` y `lib/supabase/server.ts` ya existentes)
 > **Fecha:** 2026-07-23
 > **Objetivo:** Portar el juego Asteroids de `references/started-games/02-asteroids/` (canvas vanilla JS) a un componente React/Next.js jugable en `/juegos/asteroides/jugar`, integrado con el HUD existente, y persistir sus puntuaciones en una tabla real de Supabase que alimenta los leaderboards de detalle y Salón de la Fama para ese juego.
