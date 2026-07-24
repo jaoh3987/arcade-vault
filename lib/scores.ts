@@ -18,6 +18,13 @@ export async function saveScore(
   if (error) throw error;
 }
 /** Trae el top N de puntuaciones de un juego, ordenadas por score descendente. */
+/** Formatea una fecha ISO como dd/mm/aaaa, igual que los datos mock de `seededScores`. */
+export function formatScoreDate(iso: string): string {
+  const d = new Date(iso);
+  const day = String(d.getDate()).padStart(2, "0");
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  return `${day}/${month}/${d.getFullYear()}`;
+}
 export async function getTopScores(
   client: SupabaseClient,
   gameId: string,
