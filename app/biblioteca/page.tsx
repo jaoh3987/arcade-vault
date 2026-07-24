@@ -2,7 +2,13 @@
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CATS, GAMES, type Game } from "@/lib/data";
-function GameCard({ game, onSelect }: { game: Game; onSelect: (game: Game) => void }) {
+function GameCard({
+  game,
+  onSelect,
+}: {
+  game: Game;
+  onSelect: (game: Game) => void;
+}) {
   const tiltRef = useRef<HTMLDivElement>(null);
   const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = tiltRef.current;
@@ -38,7 +44,14 @@ function GameCard({ game, onSelect }: { game: Game; onSelect: (game: Game) => vo
             <b>{game.best.toLocaleString("es-ES")}</b>
           </div>
           <button
-            className={"btn " + (game.color === "magenta" ? "magenta" : game.color === "yellow" ? "yellow" : "")}
+            className={
+              "btn " +
+              (game.color === "magenta"
+                ? "magenta"
+                : game.color === "yellow"
+                  ? "yellow"
+                  : "")
+            }
             onClick={(e) => {
               e.stopPropagation();
               onSelect(game);
@@ -55,9 +68,12 @@ export default function BibliotecaPage() {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<(typeof CATS)[number]>("TODOS");
+  const [view, setView] = useState<"grid" | "table">("grid");
   const filtered = useMemo(() => {
     return GAMES.filter(
-      (g) => (cat === "TODOS" || g.cat === cat) && g.title.toLowerCase().includes(q.toLowerCase())
+      (g) =>
+        (cat === "TODOS" || g.cat === cat) &&
+        g.title.toLowerCase().includes(q.toLowerCase()),
     );
   }, [q, cat]);
   const goToGame = (game: Game) => router.push(`/juegos/${game.id}`);
@@ -80,10 +96,28 @@ export default function BibliotecaPage() {
         </div>
         <div className="av-chips">
           {CATS.map((c) => (
-            <button key={c} className={"chip" + (cat === c ? " active" : "")} onClick={() => setCat(c)}>
+            <button
+              key={c}
+              className={"chip" + (cat === c ? " active" : "")}
+              onClick={() => setCat(c)}
+            >
               {c}
             </button>
           ))}
+        </div>
+        <div className="av-chips">
+          <button
+            className={"chip" + (view === "grid" ? " active" : "")}
+            onClick={() => setView("grid")}
+          >
+            GRILLA
+          </button>
+          <button
+            className={"chip" + (view === "table" ? " active" : "")}
+            onClick={() => setView("table")}
+          >
+            TABLA
+          </button>
         </div>
       </div>
       <div className="av-grid">
@@ -91,8 +125,22 @@ export default function BibliotecaPage() {
           <GameCard key={g.id} game={g} onSelect={goToGame} />
         ))}
         {filtered.length === 0 && (
-          <div style={{ gridColumn: "1 / -1", textAlign: "center", padding: 80, color: "var(--ink-faint)" }}>
-            <div className="pixel" style={{ fontSize: 14, color: "var(--magenta)", marginBottom: 12 }}>
+          <div
+            style={{
+              gridColumn: "1 / -1",
+              textAlign: "center",
+              padding: 80,
+              color: "var(--ink-faint)",
+            }}
+          >
+            <div
+              className="pixel"
+              style={{
+                fontSize: 14,
+                color: "var(--magenta)",
+                marginBottom: 12,
+              }}
+            >
               NO HAY RESULTADOS
             </div>
             <div>Intenta otra búsqueda o categoría.</div>
