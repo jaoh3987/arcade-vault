@@ -79,10 +79,7 @@ export default function AsteroidsCanvas({
     };
   }, []);
   return (
-    <div
-      ref={containerRef}
-      style={{ width: "100%", aspectRatio: `${ASPECT_W} / ${ASPECT_H}` }}
-    >
+    <div ref={containerRef} style={{ position: "absolute", inset: 0 }}>
       <canvas
         ref={canvasRef}
         style={{ width: "100%", height: "100%", display: "block" }}

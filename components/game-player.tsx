@@ -1,32 +1,81 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Game } from "@/lib/data";
 import { useAvUser } from "@/lib/av-user";
+import { createClient } from "@/lib/supabase/client";
+import { saveScore as saveScoreRemote } from "@/lib/scores";
+import AsteroidsCanvas, {
+  type AsteroidsCanvasHandle,
+} from "@/components/games/asteroids/asteroids-canvas";
+import type { AsteroidsCallbacks } from "@/components/games/asteroids/engine";
 export default function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
   const avUser = useAvUser();
+  const isRocas = game.id === "rocas";
   const [score, setScore] = useState(0);
-  const [lives] = useState(3);
+  const [lives, setLives] = useState(3);
+  const [rocasLevel, setRocasLevel] = useState(1);
+  const [tripleShot, setTripleShot] = useState(0);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [customName, setCustomName] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const level = 1 + Math.floor(score / 2500);
+  const level = isRocas ? rocasLevel : 1 + Math.floor(score / 2500);
   const name = customName ?? avUser?.name ?? "INVITADO";
+  const canvasRef = useRef<AsteroidsCanvasHandle>(null);
+  // Puntaje autoincremental simulado, solo para los juegos mock (no ROCAS).
   useEffect(() => {
-    if (over || paused) return;
-    const t = setInterval(() => setScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
+    if (isRocas || over || paused) return;
+    const t = setInterval(
+      () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
+      220,
+    );
     return () => clearInterval(t);
-  }, [over, paused]);
-  const endGame = () => setOver(true);
+  }, [isRocas, over, paused]);
+  const asteroidsCallbacks: AsteroidsCallbacks = {
+    onScoreChange: setScore,
+    onLivesChange: setLives,
+    onLevelChange: setRocasLevel,
+    onTripleShotChange: setTripleShot,
+    onGameOver: (finalScore) => {
+      setScore(finalScore);
+      setOver(true);
+    },
+  };
+  const togglePause = () => {
+    setPaused((p) => {
+      const next = !p;
+      if (isRocas) canvasRef.current?.setPaused(next);
+      return next;
+    });
+  };
+  const endGame = () => {
+    if (isRocas) {
+      canvasRef.current?.forceGameOver();
+    } else {
+      setOver(true);
+    }
+  };
   const restart = () => {
-    setScore(0);
     setPaused(false);
     setOver(false);
     setSaved(false);
+    if (isRocas) {
+      canvasRef.current?.restart();
+    } else {
+      setScore(0);
+    }
   };
-  const saveScore = () => {
+  const handleSaveScore = () => {
+    if (isRocas) {
+      saveScoreRemote(createClient(), "rocas", name, score)
+        .then(() => setSaved(true))
+        .catch(() => {
+          // el error queda silenciado; el usuario puede reintentar el guardado
+        });
+      return;
+    }
     try {
       const all = JSON.parse(localStorage.getItem("av_scores") || "[]");
       all.push({ game: game.id, score, name, at: Date.now() });
@@ -58,35 +107,61 @@ export default function GamePlayer({ game }: { game: Game }) {
             <div className="l">Nivel</div>
             <div className="v">{String(level).padStart(2, "0")}</div>
           </div>
+          {isRocas && tripleShot > 0 && (
+            <div className="hud-stat">
+              <div className="l">Disparo triple</div>
+              <div className="v" style={{ color: "var(--cyan)" }}>
+                {tripleShot.toFixed(1)}s
+              </div>
+            </div>
+          )}
         </div>
         <div className="hud-actions">
-          <button className="btn yellow" onClick={() => setPaused((p) => !p)}>
+          <button className="btn yellow" onClick={togglePause}>
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
           <button className="btn magenta" onClick={endGame}>
             FIN
           </button>
-          <button className="btn ghost" onClick={() => router.push(`/juegos/${game.id}`)}>
+          <button
+            className="btn ghost"
+            onClick={() => router.push(`/juegos/${game.id}`)}
+          >
             SALIR
           </button>
         </div>
       </div>
       <div className="crt">
         <div className="crt-screen">
-          <div className="game-arena">
-            <div className="grid-floor" />
-            <div className="enemy e1" />
-            <div className="enemy e2" />
-            <div className="enemy e3" />
-            <div className="player-ship" />
-          </div>
+          {isRocas ? (
+            <AsteroidsCanvas ref={canvasRef} callbacks={asteroidsCallbacks} />
+          ) : (
+            <div className="game-arena">
+              <div className="grid-floor" />
+              <div className="enemy e1" />
+              <div className="enemy e2" />
+              <div className="enemy e3" />
+              <div className="player-ship" />
+            </div>
+          )}
           {paused && (
-            <div className="crt-content" style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}>
+            <div
+              className="crt-content"
+              style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
+            >
               <div>
                 <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
                   EN PAUSA
                 </div>
-                <div className="mono" style={{ fontSize: 11, color: "var(--ink-dim)", marginTop: 10, letterSpacing: "0.16em" }}>
+                <div
+                  className="mono"
+                  style={{
+                    fontSize: 11,
+                    color: "var(--ink-dim)",
+                    marginTop: 10,
+                    letterSpacing: "0.16em",
+                  }}
+                >
                   PULSA REANUDAR PARA CONTINUAR
                 </div>
               </div>
@@ -95,9 +170,7 @@ export default function GamePlayer({ game }: { game: Game }) {
         </div>
         <div className="crt-bottom">
           <span className="led">SEÑAL OK</span>
-          <span>
-            {game.title} · CRT-83 · 60 HZ
-          </span>
+          <span>{game.title} · CRT-83 · 60 HZ</span>
           <span>CARGA · 1MB</span>
         </div>
       </div>
@@ -111,10 +184,12 @@ export default function GamePlayer({ game }: { game: Game }) {
               <div className="input-row">
                 <input
                   value={name}
-                  onChange={(e) => setCustomName(e.target.value.toUpperCase().slice(0, 10))}
+                  onChange={(e) =>
+                    setCustomName(e.target.value.toUpperCase().slice(0, 10))
+                  }
                   placeholder="TUS INICIALES"
                 />
-                <button className="btn yellow" onClick={saveScore}>
+                <button className="btn yellow" onClick={handleSaveScore}>
                   GUARDAR PUNTUACIÓN
                 </button>
               </div>
@@ -125,7 +200,10 @@ export default function GamePlayer({ game }: { game: Game }) {
               <button className="btn" onClick={restart}>
                 JUGAR DE NUEVO
               </button>
-              <button className="btn magenta" onClick={() => router.push("/biblioteca")}>
+              <button
+                className="btn magenta"
+                onClick={() => router.push("/biblioteca")}
+              >
                 VOLVER AL VAULT
               </button>
             </div>
