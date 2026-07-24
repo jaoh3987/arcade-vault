@@ -1,5 +1,4 @@
 import type { ContactFormInput } from "./actions";
-
 const COLORS = {
   bg: "#0a0a0f",
   bg2: "#0f0f18",
@@ -10,7 +9,6 @@ const COLORS = {
   gold: "#ffcf3a",
   line: "rgba(0, 245, 255, 0.18)",
 };
-
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -19,11 +17,9 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
-
 function escapeHtmlPreserveLines(value: string): string {
   return escapeHtml(value).replace(/\n/g, "<br>");
 }
-
 export function buildContactEmailHtml(data: ContactFormInput): string {
   const name = escapeHtml(data.name.trim());
   const email = escapeHtml(data.email.trim());
@@ -32,7 +28,6 @@ export function buildContactEmailHtml(data: ContactFormInput): string {
     dateStyle: "long",
     timeStyle: "short",
   });
-
   return `<!DOCTYPE html>
 <html lang="es">
   <body style="margin:0; padding:24px; background-color:${COLORS.bg}; font-family:'Courier New', Courier, monospace;">

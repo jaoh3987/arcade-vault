@@ -1,29 +1,23 @@
 "use client";
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { setAvUser, useAvUser } from "@/lib/av-user";
-
 export default function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const user = useAvUser();
-
   const isActive = (name: "inicio" | "biblioteca" | "salon" | "about") => {
     if (name === "inicio") return pathname === "/";
     if (name === "biblioteca") return pathname === "/biblioteca" || pathname.startsWith("/juegos");
     if (name === "salon") return pathname === "/salon-de-la-fama";
     return pathname === "/acerca-de";
   };
-
   const close = () => setOpen(false);
-
   const handleSignOut = () => {
     setAvUser(null);
     close();
   };
-
   return (
     <>
       <nav className="av-nav">
@@ -65,7 +59,6 @@ export default function Nav() {
           ≡
         </button>
       </nav>
-
       <div className={"av-mobile-backdrop" + (open ? " open" : "")} onClick={close} />
       <aside className={"av-mobile-panel" + (open ? " open" : "")}>
         <div className="pixel neon-cyan" style={{ fontSize: 11, marginBottom: 16 }}>

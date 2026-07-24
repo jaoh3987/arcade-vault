@@ -1,7 +1,5 @@
 // ===== lib/data.ts — shared mock data =====
-
 export type GameCategory = "ARCADE" | "PUZZLE" | "SHOOTER" | "VERSUS";
-
 export interface Game {
   id: string;
   title: string;
@@ -13,7 +11,6 @@ export interface Game {
   best: number;
   plays: string; // ej. "12.4K"
 }
-
 export const GAMES: Game[] = [
   {
     id: "bloque-buster",
@@ -104,7 +101,6 @@ export const GAMES: Game[] = [
     plays: "4.2K",
   },
 ];
-
 export const CATS: ("TODOS" | GameCategory)[] = [
   "TODOS",
   "ARCADE",
@@ -112,7 +108,6 @@ export const CATS: ("TODOS" | GameCategory)[] = [
   "SHOOTER",
   "VERSUS",
 ];
-
 const PLAYERS = [
   "PX_KAI",
   "NEONFOX",
@@ -133,14 +128,12 @@ const PLAYERS = [
   "VECTORX",
   "JOY_STK",
 ];
-
 export interface ScoreRow {
   rank: number;
   name: string;
   score: number;
   date: string; // dd/mm/aaaa
 }
-
 export function seededScores(seed: number, count = 12): ScoreRow[] {
   let s = seed;
   const rand = () => (s = (s * 9301 + 49297) % 233280) / 233280;

@@ -1,10 +1,8 @@
 "use client";
-
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Game } from "@/lib/data";
 import { useAvUser } from "@/lib/av-user";
-
 export default function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
   const avUser = useAvUser();
@@ -14,16 +12,13 @@ export default function GamePlayer({ game }: { game: Game }) {
   const [over, setOver] = useState(false);
   const [customName, setCustomName] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-
   const level = 1 + Math.floor(score / 2500);
   const name = customName ?? avUser?.name ?? "INVITADO";
-
   useEffect(() => {
     if (over || paused) return;
     const t = setInterval(() => setScore((s) => s + Math.floor(10 + Math.random() * 90)), 220);
     return () => clearInterval(t);
   }, [over, paused]);
-
   const endGame = () => setOver(true);
   const restart = () => {
     setScore(0);
@@ -31,7 +26,6 @@ export default function GamePlayer({ game }: { game: Game }) {
     setOver(false);
     setSaved(false);
   };
-
   const saveScore = () => {
     try {
       const all = JSON.parse(localStorage.getItem("av_scores") || "[]");
@@ -42,7 +36,6 @@ export default function GamePlayer({ game }: { game: Game }) {
     }
     setSaved(true);
   };
-
   return (
     <div className="av-player fade-in">
       <div className="player-hud">
@@ -78,7 +71,6 @@ export default function GamePlayer({ game }: { game: Game }) {
           </button>
         </div>
       </div>
-
       <div className="crt">
         <div className="crt-screen">
           <div className="game-arena">
@@ -109,7 +101,6 @@ export default function GamePlayer({ game }: { game: Game }) {
           <span>CARGA · 1MB</span>
         </div>
       </div>
-
       {over && (
         <div className="modal-bd">
           <div className="modal">
