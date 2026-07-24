@@ -7,15 +7,15 @@ import { getTopScores, formatScoreDate } from "@/lib/scores";
 import { createClient } from "@/lib/supabase/client";
 export default function HallOfFame() {
   const [tab, setTab] = useState(GAMES[0].id);
-  const isRocas = tab === "rocas";
+  const isAsteroides = tab === "asteroides";
   const user = useAvUser();
   const mockRows = useMemo(() => seededScores(tab.length * 23 + 7, 12), [tab]);
   // null = todavía cargando; array vacío = cargado sin puntuaciones aún.
   const [realRows, setRealRows] = useState<ScoreRow[] | null>(null);
   useEffect(() => {
-    if (!isRocas) return;
+    if (!isAsteroides) return;
     let cancelled = false;
-    getTopScores(createClient(), "rocas", 12).then((entries) => {
+    getTopScores(createClient(), "asteroides", 12).then((entries) => {
       if (cancelled) return;
       setRealRows(
         entries.map((r, i) => ({
@@ -29,10 +29,10 @@ export default function HallOfFame() {
     return () => {
       cancelled = true;
     };
-  }, [isRocas]);
-  const rows = isRocas ? (realRows ?? []) : mockRows;
-  const showPodium = !isRocas || rows.length >= 3;
-  const showYouRow = !isRocas && !!user;
+  }, [isAsteroides]);
+  const rows = isAsteroides ? (realRows ?? []) : mockRows;
+  const showPodium = !isAsteroides || rows.length >= 3;
+  const showYouRow = !isAsteroides && !!user;
   const game = GAMES.find((g) => g.id === tab)!;
   const youRank = showYouRow ? Math.floor(8 + (tab.length % 4)) : null;
   const youScore = showYouRow ? rows[5]?.score - 2400 : null;
@@ -55,7 +55,7 @@ export default function HallOfFame() {
           </button>
         ))}
       </div>
-      {isRocas && rows.length === 0 ? (
+      {isAsteroides && rows.length === 0 ? (
         <div
           className="mono"
           style={{

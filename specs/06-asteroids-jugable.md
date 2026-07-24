@@ -1,9 +1,9 @@
-# SPEC 06 — Asteroids jugable (ROCAS)
+# SPEC 06 — Asteroids jugable (ASTEROIDES)
 
 > **Estado:** APROBADO
 > **Depende de:** [05-supabase-conexion-base](./05-supabase-conexion-base.md) (usa `lib/supabase/client.ts` y `lib/supabase/server.ts` ya existentes)
 > **Fecha:** 2026-07-23
-> **Objetivo:** Portar el juego Asteroids de `references/started-games/02-asteroids/` (canvas vanilla JS) a un componente React/Next.js jugable en `/juegos/rocas/jugar`, integrado con el HUD existente, y persistir sus puntuaciones en una tabla real de Supabase que alimenta los leaderboards de detalle y Salón de la Fama para ese juego.
+> **Objetivo:** Portar el juego Asteroids de `references/started-games/02-asteroids/` (canvas vanilla JS) a un componente React/Next.js jugable en `/juegos/asteroides/jugar`, integrado con el HUD existente, y persistir sus puntuaciones en una tabla real de Supabase que alimenta los leaderboards de detalle y Salón de la Fama para ese juego.
 
 ## Alcance
 
@@ -15,9 +15,9 @@
   - El motor notifica a React vía callbacks/estado: cambios de score, vidas, nivel, power-up activo y fin de partida.
   - El motor expone métodos controlables desde React: pausar/reanudar, forzar fin de partida, reiniciar.
 - **Canvas responsive con aspecto fijo 4:3**: el tamaño en píxeles se adapta al contenedor `.crt-screen`, pero la relación de aspecto (equivalente a 800×600) se mantiene siempre; las constantes de física se recalculan proporcionalmente al nuevo tamaño, no al 800×600 fijo.
-- **Integración en `GamePlayer`** (`components/game-player.tsx`): cuando `game.id === "rocas"`, se reemplaza el arena mock (divs `.enemy`/`.player-ship`) por el canvas real; el HUD existente (Jugador/Puntuación/Vidas/Nivel) y los botones Pausa/Fin/Salir pasan a reflejar y controlar el motor real. "FIN" fuerza game over inmediato, igual que en el mock. Los demás juegos (`bloque-buster`, `caida`, etc.) siguen usando el arena mock simulada sin cambios.
-- **Persistencia real en Supabase**: tabla genérica `scores` (reutilizable por futuros juegos) con `game_id`, `name`, `score`, `created_at`; guardado anónimo (sin auth real), RLS con insert y select públicos, con validación básica vía `CHECK` constraints (score no negativo y con tope razonable, nombre con longitud máxima). El modal de fin de partida, para ROCAS, inserta en esta tabla en vez de `localStorage`/`av_scores`.
-- **Leaderboards reales para ROCAS**: `/juegos/rocas` (detalle) y la pestaña "ROCAS" de `/salon-de-la-fama` consultan la tabla `scores` real (top 10 y top 12 respectivamente, orden por puntaje descendente) en vez de `seededScores`. En la pestaña ROCAS de Salón de la Fama se oculta la fila "TU MEJOR MARCA" (no hay identidad real que mostrar).
+- **Integración en `GamePlayer`** (`components/game-player.tsx`): cuando `game.id === "asteroides"`, se reemplaza el arena mock (divs `.enemy`/`.player-ship`) por el canvas real; el HUD existente (Jugador/Puntuación/Vidas/Nivel) y los botones Pausa/Fin/Salir pasan a reflejar y controlar el motor real. "FIN" fuerza game over inmediato, igual que en el mock. Los demás juegos (`bloque-buster`, `caida`, etc.) siguen usando el arena mock simulada sin cambios.
+- **Persistencia real en Supabase**: tabla genérica `scores` (reutilizable por futuros juegos) con `game_id`, `name`, `score`, `created_at`; guardado anónimo (sin auth real), RLS con insert y select públicos, con validación básica vía `CHECK` constraints (score no negativo y con tope razonable, nombre con longitud máxima). El modal de fin de partida, para ASTEROIDES, inserta en esta tabla en vez de `localStorage`/`av_scores`.
+- **Leaderboards reales para ASTEROIDES**: `/juegos/asteroides` (detalle) y la pestaña "ASTEROIDES" de `/salon-de-la-fama` consultan la tabla `scores` real (top 10 y top 12 respectivamente, orden por puntaje descendente) en vez de `seededScores`. En la pestaña ASTEROIDES de Salón de la Fama se oculta la fila "TU MEJOR MARCA" (no hay identidad real que mostrar).
 - Controles: solo teclado (flechas + espacio), igual que el original.
 
 **Fuera de alcance (para futuros specs):**
@@ -55,7 +55,7 @@ create policy "scores_public_insert" on scores
   for insert to anon, authenticated with check (true);
 ```
 
-- `game_id` guarda el `id` del juego (`"rocas"`), sin foreign key a `GAMES` (que vive en código, no en la base).
+- `game_id` guarda el `id` del juego (`"asteroides"`), sin foreign key a `GAMES` (que vive en código, no en la base).
 - Sin `update`/`delete` públicos: una puntuación insertada es inmutable.
 
 ### `lib/scores.ts` (helper compartido, nuevo)
@@ -81,7 +81,7 @@ export async function getTopScores(
 ): Promise<ScoreEntry[]>;
 ```
 
-`saveScore` se usa desde `components/game-player.tsx` (Client Component, cliente de browser `lib/supabase/client.ts`). `getTopScores` se usa desde `app/juegos/[id]/page.tsx` (Server Component, cliente de servidor `lib/supabase/server.ts`) y desde `app/salon-de-la-fama/page.tsx` (Client Component, cliente de browser, solo cuando la pestaña activa es `"rocas"`).
+`saveScore` se usa desde `components/game-player.tsx` (Client Component, cliente de browser `lib/supabase/client.ts`). `getTopScores` se usa desde `app/juegos/[id]/page.tsx` (Server Component, cliente de servidor `lib/supabase/server.ts`) y desde `app/salon-de-la-fama/page.tsx` (Client Component, cliente de browser, solo cuando la pestaña activa es `"asteroides"`).
 
 ### Motor del juego (nuevo, `components/games/asteroids/`)
 
@@ -134,21 +134,21 @@ export default function AsteroidsCanvas(props: {
 
 4. **Wrapper React responsive (`components/games/asteroids/asteroids-canvas.tsx`).** Client Component que crea el `<canvas>`, calcula su tamaño en píxeles a partir del contenedor (`ResizeObserver` o equivalente) manteniendo proporción 4:3, instancia el motor (`createAsteroidsEngine`) en un `useEffect` al montar y lo destruye (`handle.destroy()`) al desmontar, y expone `AsteroidsCanvasHandle` (`setPaused`, `forceGameOver`, `restart`) vía `useImperativeHandle`. Componente aislado, sin usar todavía.
 
-5. **Integrar en `GamePlayer`.** En `components/game-player.tsx`, cuando `game.id === "rocas"`: renderizar `AsteroidsCanvas` en vez del arena mock (`.enemy`/`.player-ship`); mantener `score`/`lives`/`level`/power-up en estado React alimentado por los callbacks del canvas; conectar "PAUSA" y "FIN" a `setPaused`/`forceGameOver` del `ref`; `onGameOver` dispara el mismo modal de fin ya existente; "JUGAR DE NUEVO" llama a `restart()` del `ref` en vez de solo resetear estado local. Para los demás juegos (`game.id !== "rocas"`), el comportamiento mock actual (score autoincremental, arena de divs) queda intacto.
+5. **Integrar en `GamePlayer`.** En `components/game-player.tsx`, cuando `game.id === "asteroides"`: renderizar `AsteroidsCanvas` en vez del arena mock (`.enemy`/`.player-ship`); mantener `score`/`lives`/`level`/power-up en estado React alimentado por los callbacks del canvas; conectar "PAUSA" y "FIN" a `setPaused`/`forceGameOver` del `ref`; `onGameOver` dispara el mismo modal de fin ya existente; "JUGAR DE NUEVO" llama a `restart()` del `ref` en vez de solo resetear estado local. Para los demás juegos (`game.id !== "asteroides"`), el comportamiento mock actual (score autoincremental, arena de divs) queda intacto.
 
-6. **Guardado real de puntuación.** En el modal de fin de partida dentro de `GamePlayer`, cuando `game.id === "rocas"`, el botón "GUARDAR PUNTUACIÓN" llama a `saveScore("rocas", name, score)` en vez de escribir en `localStorage`/`av_scores`. Para los demás juegos, se mantiene el guardado actual en `av_scores` sin cambios.
+6. **Guardado real de puntuación.** En el modal de fin de partida dentro de `GamePlayer`, cuando `game.id === "asteroides"`, el botón "GUARDAR PUNTUACIÓN" llama a `saveScore("asteroides", name, score)` en vez de escribir en `localStorage`/`av_scores`. Para los demás juegos, se mantiene el guardado actual en `av_scores` sin cambios.
 
-7. **Leaderboard real en detalle (`app/juegos/[id]/page.tsx`).** Cuando `id === "rocas"`, reemplazar `seededScores(...)` por `getTopScores("rocas", 10)` (Server Component, ya es `async`). Para los demás `id`, se mantiene `seededScores` sin cambios.
+7. **Leaderboard real en detalle (`app/juegos/[id]/page.tsx`).** Cuando `id === "asteroides"`, reemplazar `seededScores(...)` por `getTopScores("asteroides", 10)` (Server Component, ya es `async`). Para los demás `id`, se mantiene `seededScores` sin cambios.
 
-8. **Leaderboard real en Salón de la Fama (`app/salon-de-la-fama/page.tsx`).** Cuando la pestaña activa (`tab`) es `"rocas"`, obtener las filas con `getTopScores("rocas", 12)` (fetch desde el cliente, en un `useEffect`/estado, ya que el componente es `"use client"`) en vez de `seededScores`; ocultar el bloque "TU MEJOR MARCA" cuando `tab === "rocas"`. Para las demás pestañas, se mantiene `seededScores` y la fila "tu mejor marca" igual que hoy.
+8. **Leaderboard real en Salón de la Fama (`app/salon-de-la-fama/page.tsx`).** Cuando la pestaña activa (`tab`) es `"asteroides"`, obtener las filas con `getTopScores("asteroides", 12)` (fetch desde el cliente, en un `useEffect`/estado, ya que el componente es `"use client"`) en vez de `seededScores`; ocultar el bloque "TU MEJOR MARCA" cuando `tab === "asteroides"`. Para las demás pestañas, se mantiene `seededScores` y la fila "tu mejor marca" igual que hoy.
 
-9. **Verificación final.** `npm run lint` y `npm run build` sin errores. Jugar manualmente Asteroids en `/juegos/rocas/jugar` en el navegador: controles de teclado, colisiones, split de asteroides, power-up de disparo triple, subida de nivel, 3 vidas con invencibilidad, pausa/reanudar, "FIN" fuerza game over, guardar puntuación inserta en Supabase y aparece reflejada al recargar `/juegos/rocas` y la pestaña ROCAS de `/salon-de-la-fama`; probar también en un viewport angosto y uno ancho para confirmar que el canvas se redimensiona manteniendo 4:3 sin romper la jugabilidad.
+9. **Verificación final.** `npm run lint` y `npm run build` sin errores. Jugar manualmente Asteroids en `/juegos/asteroides/jugar` en el navegador: controles de teclado, colisiones, split de asteroides, power-up de disparo triple, subida de nivel, 3 vidas con invencibilidad, pausa/reanudar, "FIN" fuerza game over, guardar puntuación inserta en Supabase y aparece reflejada al recargar `/juegos/asteroides` y la pestaña ASTEROIDES de `/salon-de-la-fama`; probar también en un viewport angosto y uno ancho para confirmar que el canvas se redimensiona manteniendo 4:3 sin romper la jugabilidad.
 
 ## Criterios de aceptación
 
 - [ ] `npm run build` y `npm run lint` pasan sin errores.
 - [ ] La tabla `scores` existe en Supabase con las columnas y `CHECK` constraints descritos (`game_id`, `name` máx. 10 caracteres, `score` entre 0 y 999999999, `created_at`), RLS habilitado con políticas de `select`/`insert` públicas y sin `update`/`delete` públicos.
-- [ ] `/juegos/rocas/jugar` renderiza el canvas real de Asteroids (no el arena mock de divs) cuando se navega a ese juego; los demás juegos (`bloque-buster`, `caida`, etc.) siguen mostrando el arena mock simulada sin cambios.
+- [ ] `/juegos/asteroides/jugar` renderiza el canvas real de Asteroids (no el arena mock de divs) cuando se navega a ese juego; los demás juegos (`bloque-buster`, `caida`, etc.) siguen mostrando el arena mock simulada sin cambios.
 - [ ] La nave rota con `←`/`→`, propulsa con `↑` y dispara con `Espacio`; los asteroides grandes se dividen en medianos y estos en pequeños al ser destruidos por una bala.
 - [ ] El power-up de disparo triple aparece, puede recogerse, y activa temporalmente el disparo triple.
 - [ ] El HUD de React (Jugador/Puntuación/Vidas/Nivel) se actualiza en tiempo real reflejando el estado del motor, sin ningún HUD ni overlay adicional dibujado dentro del canvas.
@@ -156,12 +156,12 @@ export default function AsteroidsCanvas(props: {
 - [ ] El botón "PAUSA" detiene la partida (el motor deja de actualizarse) y cambia a "REANUDAR", que la reanuda exactamente donde quedó.
 - [ ] El botón "FIN" termina la partida inmediatamente (como si se hubieran perdido las 3 vidas) y abre el modal de fin de partida con el puntaje alcanzado.
 - [ ] Perder las 3 vidas también abre el modal de fin de partida automáticamente, sin pulsar "FIN".
-- [ ] En el modal de fin, para ROCAS, "GUARDAR PUNTUACIÓN" inserta una fila nueva en la tabla `scores` de Supabase (verificable con `list_tables`/`execute_sql` o recargando el leaderboard) y NO escribe en `localStorage` (`av_scores`) para esta partida.
+- [ ] En el modal de fin, para ASTEROIDES, "GUARDAR PUNTUACIÓN" inserta una fila nueva en la tabla `scores` de Supabase (verificable con `list_tables`/`execute_sql` o recargando el leaderboard) y NO escribe en `localStorage` (`av_scores`) para esta partida.
 - [ ] "JUGAR DE NUEVO" reinicia completamente el motor (score, vidas, nivel, asteroides) sin recargar la página.
-- [ ] `/juegos/rocas` (detalle) muestra un leaderboard de hasta 10 filas obtenidas de la tabla `scores` real (orden descendente por puntaje), no de `seededScores`; el detalle de cualquier otro juego sigue usando `seededScores` sin cambios.
-- [ ] La pestaña "ROCAS" de `/salon-de-la-fama` muestra podio y tabla (hasta 12 filas) con datos reales de la tabla `scores`, sin la fila "TU MEJOR MARCA"; las demás pestañas siguen mostrando `seededScores` con la fila "tu mejor marca" igual que hoy (cuando hay sesión).
+- [ ] `/juegos/asteroides` (detalle) muestra un leaderboard de hasta 10 filas obtenidas de la tabla `scores` real (orden descendente por puntaje), no de `seededScores`; el detalle de cualquier otro juego sigue usando `seededScores` sin cambios.
+- [ ] La pestaña "ASTEROIDES" de `/salon-de-la-fama` muestra podio y tabla (hasta 12 filas) con datos reales de la tabla `scores`, sin la fila "TU MEJOR MARCA"; las demás pestañas siguen mostrando `seededScores` con la fila "tu mejor marca" igual que hoy (cuando hay sesión).
 - [ ] El canvas de Asteroids se redimensiona al cambiar el tamaño de la ventana/viewport manteniendo proporción 4:3, sin romper la jugabilidad (colisiones y posiciones coherentes con el tamaño renderizado) en un viewport angosto y uno ancho.
-- [ ] Al navegar fuera de `/juegos/rocas/jugar` (botón "SALIR" o cambio de ruta), el motor se destruye correctamente: no quedan `requestAnimationFrame` corriendo en segundo plano ni listeners de teclado activos fuera de esa pantalla.
+- [ ] Al navegar fuera de `/juegos/asteroides/jugar` (botón "SALIR" o cambio de ruta), el motor se destruye correctamente: no quedan `requestAnimationFrame` corriendo en segundo plano ni listeners de teclado activos fuera de esa pantalla.
 
 ## Decisiones tomadas y descartadas
 
@@ -177,7 +177,7 @@ export default function AsteroidsCanvas(props: {
 
 - **RLS con `insert`/`select` públicos más `CHECK` constraints básicos, en vez de solo RLS pública sin validación, o en vez de bloquear el insert público del todo.** Bloquear el insert público habría requerido un endpoint de servidor con lógica adicional (fuera de alcance); los `CHECK` constraints (rango de score, longitud de nombre) reducen basura obvia sin necesitar anti-cheat real.
 
-- **"TU MEJOR MARCA" oculta en la pestaña ROCAS de Salón de la Fama, en vez de mantener el cálculo mock ficticio.** Mostrar un "tu mejor marca" inventado junto a un leaderboard de datos reales sería inconsistente y confuso; se prefiere no mostrar el bloque a mostrar un dato falso mezclado con reales.
+- **"TU MEJOR MARCA" oculta en la pestaña ASTEROIDES de Salón de la Fama, en vez de mantener el cálculo mock ficticio.** Mostrar un "tu mejor marca" inventado junto a un leaderboard de datos reales sería inconsistente y confuso; se prefiere no mostrar el bloque a mostrar un dato falso mezclado con reales.
 
 - **`game.best` (stat "Mejor global") se mantiene mock, sin conectar al MAX real de Supabase.** Mantiene el alcance de este spec centrado en el juego y el leaderboard de partidas; conectar ese stat puntual es un cambio menor que puede hacerse después sin bloquear esta entrega.
 
@@ -189,7 +189,7 @@ export default function AsteroidsCanvas(props: {
 
 - **Canvas responsive con recálculo de constantes puede descompensar el juego** si el recálculo no es proporcional en ambos ejes (por ejemplo, velocidades o radios que no escalan igual que las posiciones). Mitigación: definir un único factor de escala derivado del tamaño renderizado vs. 800×600 y aplicarlo consistentemente a posiciones, radios y velocidades, no solo al tamaño del canvas.
 
-- **`ResizeObserver` + `requestAnimationFrame` sin limpieza correcta al desmontar** podría dejar el loop del juego corriendo en segundo plano tras salir de `/juegos/rocas/jugar`, consumiendo CPU o generando errores si intenta dibujar en un canvas ya desmontado. Mitigación: `destroy()` del motor debe cancelar el `requestAnimationFrame` pendiente, remover el `ResizeObserver` y los listeners de teclado; probar explícitamente (criterio de aceptación) que no queda nada corriendo tras salir.
+- **`ResizeObserver` + `requestAnimationFrame` sin limpieza correcta al desmontar** podría dejar el loop del juego corriendo en segundo plano tras salir de `/juegos/asteroides/jugar`, consumiendo CPU o generando errores si intenta dibujar en un canvas ya desmontado. Mitigación: `destroy()` del motor debe cancelar el `requestAnimationFrame` pendiente, remover el `ResizeObserver` y los listeners de teclado; probar explícitamente (criterio de aceptación) que no queda nada corriendo tras salir.
 
 - **RLS pública de `insert` sin autenticación permite spam/abuso del leaderboard** (cualquiera con la clave publicable puede insertar puntajes arbitrarios, incluso automatizado). Mitigación parcial: `CHECK` constraints limitan el rango de valores absurdos; el riesgo de spam "creíble" (puntajes altos pero no imposibles) queda abierto y documentado para revisarse si se implementa auth real o rate limiting en un spec futuro.
 

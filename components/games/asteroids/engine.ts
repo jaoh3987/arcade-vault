@@ -540,6 +540,7 @@ export function createAsteroidsEngine(
       triggerGameOver();
     },
     restart() {
+      paused = false;
       initGame();
     },
     resize(newW: number, newH: number) {

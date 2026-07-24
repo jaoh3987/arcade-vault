@@ -12,31 +12,31 @@ import type { AsteroidsCallbacks } from "@/components/games/asteroids/engine";
 export default function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
   const avUser = useAvUser();
-  const isRocas = game.id === "rocas";
+  const isAsteroides = game.id === "asteroides";
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
-  const [rocasLevel, setRocasLevel] = useState(1);
+  const [asteroidesLevel, setAsteroidesLevel] = useState(1);
   const [tripleShot, setTripleShot] = useState(0);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [customName, setCustomName] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const level = isRocas ? rocasLevel : 1 + Math.floor(score / 2500);
+  const level = isAsteroides ? asteroidesLevel : 1 + Math.floor(score / 2500);
   const name = customName ?? avUser?.name ?? "INVITADO";
   const canvasRef = useRef<AsteroidsCanvasHandle>(null);
-  // Puntaje autoincremental simulado, solo para los juegos mock (no ROCAS).
+  // Puntaje autoincremental simulado, solo para los juegos mock (no ASTEROIDES).
   useEffect(() => {
-    if (isRocas || over || paused) return;
+    if (isAsteroides || over || paused) return;
     const t = setInterval(
       () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
       220,
     );
     return () => clearInterval(t);
-  }, [isRocas, over, paused]);
+  }, [isAsteroides, over, paused]);
   const asteroidsCallbacks: AsteroidsCallbacks = {
     onScoreChange: setScore,
     onLivesChange: setLives,
-    onLevelChange: setRocasLevel,
+    onLevelChange: setAsteroidesLevel,
     onTripleShotChange: setTripleShot,
     onGameOver: (finalScore) => {
       setScore(finalScore);
@@ -46,12 +46,12 @@ export default function GamePlayer({ game }: { game: Game }) {
   const togglePause = () => {
     setPaused((p) => {
       const next = !p;
-      if (isRocas) canvasRef.current?.setPaused(next);
+      if (isAsteroides) canvasRef.current?.setPaused(next);
       return next;
     });
   };
   const endGame = () => {
-    if (isRocas) {
+    if (isAsteroides) {
       canvasRef.current?.forceGameOver();
     } else {
       setOver(true);
@@ -61,15 +61,15 @@ export default function GamePlayer({ game }: { game: Game }) {
     setPaused(false);
     setOver(false);
     setSaved(false);
-    if (isRocas) {
+    if (isAsteroides) {
       canvasRef.current?.restart();
     } else {
       setScore(0);
     }
   };
   const handleSaveScore = () => {
-    if (isRocas) {
-      saveScoreRemote(createClient(), "rocas", name, score)
+    if (isAsteroides) {
+      saveScoreRemote(createClient(), "asteroides", name, score)
         .then(() => setSaved(true))
         .catch(() => {
           // el error queda silenciado; el usuario puede reintentar el guardado
@@ -107,7 +107,7 @@ export default function GamePlayer({ game }: { game: Game }) {
             <div className="l">Nivel</div>
             <div className="v">{String(level).padStart(2, "0")}</div>
           </div>
-          {isRocas && tripleShot > 0 && (
+          {isAsteroides && tripleShot > 0 && (
             <div className="hud-stat">
               <div className="l">Disparo triple</div>
               <div className="v" style={{ color: "var(--cyan)" }}>
@@ -133,7 +133,7 @@ export default function GamePlayer({ game }: { game: Game }) {
       </div>
       <div className="crt">
         <div className="crt-screen">
-          {isRocas ? (
+          {isAsteroides ? (
             <AsteroidsCanvas ref={canvasRef} callbacks={asteroidsCallbacks} />
           ) : (
             <div className="game-arena">
