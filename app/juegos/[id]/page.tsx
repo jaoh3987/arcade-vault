@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GAMES, seededScores } from "@/lib/data";
+import { GAMES } from "@/lib/data";
 import { getTopScores, formatScoreDate } from "@/lib/scores";
 import { createClient } from "@/lib/supabase/server";
 export default async function GameDetail({
@@ -11,17 +11,14 @@ export default async function GameDetail({
   const { id } = await params;
   const game = GAMES.find((g) => g.id === id);
   if (!game) notFound();
-  const scores =
-    id === "asteroides"
-      ? (await getTopScores(await createClient(), "asteroides", 10)).map(
-          (r, i) => ({
-            rank: i + 1,
-            name: r.name,
-            score: r.score,
-            date: formatScoreDate(r.createdAt),
-          }),
-        )
-      : seededScores(id.length * 17 + 3, 10);
+  const scores = (await getTopScores(await createClient(), id, 10)).map(
+    (r, i) => ({
+      rank: i + 1,
+      name: r.name,
+      score: r.score,
+      date: formatScoreDate(r.createdAt),
+    }),
+  );
   return (
     <div className="av-detail fade-in">
       <div>
