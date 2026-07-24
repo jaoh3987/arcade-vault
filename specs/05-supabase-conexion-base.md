@@ -1,6 +1,6 @@
 # SPEC 05 — Conexión base a Supabase
 
-> **Estado:** Approved
+> **Estado:** Implementado
 > **Depende de:** Ninguna (usa el proyecto Supabase ya vinculado vía MCP, ref `mbrtzdbvvjcgjkqgrllm`)
 > **Fecha:** 2026-07-23
 > **Objetivo:** Instalar y configurar el cliente de Supabase (`@supabase/supabase-js` + `@supabase/ssr`) con helpers reutilizables de browser y de servidor, dejando la app conectada al proyecto Supabase existente sin agregar tablas ni autenticación.
@@ -61,14 +61,14 @@ Ambos leen `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` d
 
 ## Criterios de aceptación
 
-- [ ] `npm run build` y `npm run lint` pasan sin errores.
-- [ ] `@supabase/supabase-js` y `@supabase/ssr` están en las dependencias de `package.json`.
-- [ ] `.env.example` documenta `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (sin valores reales).
-- [ ] `.env.local` tiene ambos valores reales del proyecto Supabase vinculado (`mbrtzdbvvjcgjkqgrllm`).
-- [ ] `lib/supabase/client.ts` existe y exporta `createClient()` usando `createBrowserClient`.
-- [ ] `lib/supabase/server.ts` existe y exporta `createClient()` async usando `createServerClient` con manejo de cookies vía `next/headers`.
-- [ ] Se confirmó (durante el desarrollo, sin dejar rastro permanente en el repo) que ambos clientes conectan sin error contra el proyecto real.
-- [ ] No se agrega ninguna tabla, middleware, ni lógica de autenticación — el repo no tiene `middleware.ts` ni cambios en `app/login/page.tsx` al terminar este spec.
+- [x] `npm run build` y `npm run lint` pasan sin errores.
+- [x] `@supabase/supabase-js` y `@supabase/ssr` están en las dependencias de `package.json`.
+- [x] `.env.example` documenta `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (sin valores reales).
+- [x] `.env.local` tiene ambos valores reales del proyecto Supabase vinculado (`mbrtzdbvvjcgjkqgrllm`).
+- [x] `lib/supabase/client.ts` existe y exporta `createClient()` usando `createBrowserClient`.
+- [x] `lib/supabase/server.ts` existe y exporta `createClient()` async usando `createServerClient` con manejo de cookies vía `next/headers`.
+- [x] Se confirmó (durante el desarrollo, sin dejar rastro permanente en el repo) que ambos clientes conectan sin error contra el proyecto real.
+- [x] No se agrega ninguna tabla, middleware, ni lógica de autenticación — el repo no tiene `middleware.ts` ni cambios en `app/login/page.tsx` al terminar este spec.
 
 ## Decisiones tomadas y descartadas
 
