@@ -13,17 +13,23 @@ import CaidaCanvas, {
   type TetrisCanvasHandle,
 } from "@/components/games/caida/caida-canvas";
 import type { TetrisCallbacks } from "@/components/games/caida/engine";
+import BloqueBusterCanvas, {
+  type ArkanoidCanvasHandle,
+} from "@/components/games/bloque-buster/bloque-buster-canvas";
+import type { ArkanoidCallbacks } from "@/components/games/bloque-buster/engine";
 export default function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
   const avUser = useAvUser();
   const isAsteroides = game.id === "asteroides";
   const isCaida = game.id === "caida";
+  const isBloqueBuster = game.id === "bloque-buster";
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
   const [asteroidesLevel, setAsteroidesLevel] = useState(1);
   const [tripleShot, setTripleShot] = useState(0);
   const [caidaLevel, setCaidaLevel] = useState(1);
   const [lines, setLines] = useState(0);
+  const [bloqueBusterLevel, setBloqueBusterLevel] = useState(1);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [customName, setCustomName] = useState<string | null>(null);
@@ -32,19 +38,22 @@ export default function GamePlayer({ game }: { game: Game }) {
     ? asteroidesLevel
     : isCaida
       ? caidaLevel
-      : 1 + Math.floor(score / 2500);
+      : isBloqueBuster
+        ? bloqueBusterLevel
+        : 1 + Math.floor(score / 2500);
   const name = customName ?? avUser?.name ?? "INVITADO";
   const canvasRef = useRef<AsteroidsCanvasHandle>(null);
   const caidaCanvasRef = useRef<TetrisCanvasHandle>(null);
-  // Puntaje autoincremental simulado, solo para los juegos mock (no ASTEROIDES ni CAÍDA).
+  const bloqueBusterCanvasRef = useRef<ArkanoidCanvasHandle>(null);
+  // Puntaje autoincremental simulado, solo para los juegos mock (no ASTEROIDES/CAÍDA/BLOQUE BUSTER).
   useEffect(() => {
-    if (isAsteroides || isCaida || over || paused) return;
+    if (isAsteroides || isCaida || isBloqueBuster || over || paused) return;
     const t = setInterval(
       () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
       220,
     );
     return () => clearInterval(t);
-  }, [isAsteroides, isCaida, over, paused]);
+  }, [isAsteroides, isCaida, isBloqueBuster, over, paused]);
   const asteroidsCallbacks: AsteroidsCallbacks = {
     onScoreChange: setScore,
     onLivesChange: setLives,
@@ -65,9 +74,23 @@ export default function GamePlayer({ game }: { game: Game }) {
       setOver(true);
     },
   };
+  const arkanoidCallbacks: ArkanoidCallbacks = {
+    onScoreChange: setScore,
+    onLivesChange: setLives,
+    onLevelChange: setBloqueBusterLevel,
+    onPauseChange: setPaused,
+    onGameOver: (finalScore) => {
+      setScore(finalScore);
+      setOver(true);
+    },
+  };
   const togglePause = () => {
     if (isCaida) {
       caidaCanvasRef.current?.setPaused(!paused);
+      return;
+    }
+    if (isBloqueBuster) {
+      bloqueBusterCanvasRef.current?.setPaused(!paused);
       return;
     }
     setPaused((p) => {
@@ -81,6 +104,8 @@ export default function GamePlayer({ game }: { game: Game }) {
       canvasRef.current?.forceGameOver();
     } else if (isCaida) {
       caidaCanvasRef.current?.forceGameOver();
+    } else if (isBloqueBuster) {
+      bloqueBusterCanvasRef.current?.forceGameOver();
     } else {
       setOver(true);
     }
@@ -93,6 +118,8 @@ export default function GamePlayer({ game }: { game: Game }) {
       canvasRef.current?.restart();
     } else if (isCaida) {
       caidaCanvasRef.current?.restart();
+    } else if (isBloqueBuster) {
+      bloqueBusterCanvasRef.current?.restart();
     } else {
       setScore(0);
     }
@@ -162,6 +189,11 @@ export default function GamePlayer({ game }: { game: Game }) {
             <AsteroidsCanvas ref={canvasRef} callbacks={asteroidsCallbacks} />
           ) : isCaida ? (
             <CaidaCanvas ref={caidaCanvasRef} callbacks={tetrisCallbacks} />
+          ) : isBloqueBuster ? (
+            <BloqueBusterCanvas
+              ref={bloqueBusterCanvasRef}
+              callbacks={arkanoidCallbacks}
+            />
           ) : (
             <div className="game-arena">
               <div className="grid-floor" />
