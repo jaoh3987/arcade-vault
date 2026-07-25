@@ -9,30 +9,42 @@ import AsteroidsCanvas, {
   type AsteroidsCanvasHandle,
 } from "@/components/games/asteroids/asteroids-canvas";
 import type { AsteroidsCallbacks } from "@/components/games/asteroids/engine";
+import CaidaCanvas, {
+  type TetrisCanvasHandle,
+} from "@/components/games/caida/caida-canvas";
+import type { TetrisCallbacks } from "@/components/games/caida/engine";
 export default function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
   const avUser = useAvUser();
   const isAsteroides = game.id === "asteroides";
+  const isCaida = game.id === "caida";
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
   const [asteroidesLevel, setAsteroidesLevel] = useState(1);
   const [tripleShot, setTripleShot] = useState(0);
+  const [caidaLevel, setCaidaLevel] = useState(1);
+  const [lines, setLines] = useState(0);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [customName, setCustomName] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const level = isAsteroides ? asteroidesLevel : 1 + Math.floor(score / 2500);
+  const level = isAsteroides
+    ? asteroidesLevel
+    : isCaida
+      ? caidaLevel
+      : 1 + Math.floor(score / 2500);
   const name = customName ?? avUser?.name ?? "INVITADO";
   const canvasRef = useRef<AsteroidsCanvasHandle>(null);
-  // Puntaje autoincremental simulado, solo para los juegos mock (no ASTEROIDES).
+  const caidaCanvasRef = useRef<TetrisCanvasHandle>(null);
+  // Puntaje autoincremental simulado, solo para los juegos mock (no ASTEROIDES ni CAÍDA).
   useEffect(() => {
-    if (isAsteroides || over || paused) return;
+    if (isAsteroides || isCaida || over || paused) return;
     const t = setInterval(
       () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
       220,
     );
     return () => clearInterval(t);
-  }, [isAsteroides, over, paused]);
+  }, [isAsteroides, isCaida, over, paused]);
   const asteroidsCallbacks: AsteroidsCallbacks = {
     onScoreChange: setScore,
     onLivesChange: setLives,
@@ -43,7 +55,21 @@ export default function GamePlayer({ game }: { game: Game }) {
       setOver(true);
     },
   };
+  const tetrisCallbacks: TetrisCallbacks = {
+    onScoreChange: setScore,
+    onLinesChange: setLines,
+    onLevelChange: setCaidaLevel,
+    onPauseChange: setPaused,
+    onGameOver: (finalScore) => {
+      setScore(finalScore);
+      setOver(true);
+    },
+  };
   const togglePause = () => {
+    if (isCaida) {
+      caidaCanvasRef.current?.setPaused(!paused);
+      return;
+    }
     setPaused((p) => {
       const next = !p;
       if (isAsteroides) canvasRef.current?.setPaused(next);
@@ -53,6 +79,8 @@ export default function GamePlayer({ game }: { game: Game }) {
   const endGame = () => {
     if (isAsteroides) {
       canvasRef.current?.forceGameOver();
+    } else if (isCaida) {
+      caidaCanvasRef.current?.forceGameOver();
     } else {
       setOver(true);
     }
@@ -63,6 +91,8 @@ export default function GamePlayer({ game }: { game: Game }) {
     setSaved(false);
     if (isAsteroides) {
       canvasRef.current?.restart();
+    } else if (isCaida) {
+      caidaCanvasRef.current?.restart();
     } else {
       setScore(0);
     }
@@ -96,6 +126,12 @@ export default function GamePlayer({ game }: { game: Game }) {
             <div className="l">Nivel</div>
             <div className="v">{String(level).padStart(2, "0")}</div>
           </div>
+          {isCaida && (
+            <div className="hud-stat">
+              <div className="l">Líneas</div>
+              <div className="v">{lines}</div>
+            </div>
+          )}
           {isAsteroides && tripleShot > 0 && (
             <div className="hud-stat">
               <div className="l">Disparo triple</div>
@@ -124,6 +160,8 @@ export default function GamePlayer({ game }: { game: Game }) {
         <div className="crt-screen">
           {isAsteroides ? (
             <AsteroidsCanvas ref={canvasRef} callbacks={asteroidsCallbacks} />
+          ) : isCaida ? (
+            <CaidaCanvas ref={caidaCanvasRef} callbacks={tetrisCallbacks} />
           ) : (
             <div className="game-arena">
               <div className="grid-floor" />
