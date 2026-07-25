@@ -1,6 +1,6 @@
 # SPEC 09 — Bloque Buster jugable (ARKANOID)
 
-> **Estado:** aprobado
+> **Estado:** implementado
 > **Depende de:** [05-supabase-conexion-base](./05-supabase-conexion-base.md), [06-asteroids-jugable](./06-asteroids-jugable.md), [07-leaderboard-global-tabla-juegos](./07-leaderboard-global-tabla-juegos.md) (reutiliza la tabla `scores` y `lib/scores.ts` ya existentes)
 > **Fecha:** 2026-07-25
 > **Objetivo:** Portar Arkanoid de `references/started-games/04-arkanoid/` a un componente jugable real en `/juegos/bloque-buster/jugar`, integrado con el HUD y leaderboard existentes, reutilizando el `id` `"bloque-buster"` ya presente en `GAMES`.
@@ -102,21 +102,21 @@ export default function BloqueBusterCanvas(props: {
 
 ## Criterios de aceptación
 
-- [ ] `npm run build` y `npm run lint` pasan sin errores.
-- [ ] `/juegos/bloque-buster/jugar` renderiza el canvas real de Arkanoid en vez del arena mock de divs; los demás juegos mock (`serpentina`, `invasores`, etc.) siguen sin cambios.
-- [ ] `←`/`→` mueven la paleta; no hay control por mouse.
-- [ ] La pelota rebota en paredes y en la paleta (incluida la tolerancia vertical del original); al chocar con un bloque vivo, este se destruye con su animación de explosión, suma 10 puntos y la pelota invierte su velocidad vertical.
-- [ ] Al destruir todos los bloques de un nivel, se carga el siguiente (de los 5 `LEVELS`, con su layout y velocidad propios); al completar el nivel 5, se dispara el modal de fin de partida igual que al perder las 3 vidas.
-- [ ] Perder la pelota (cae debajo de la paleta) resta una vida y reinicia la posición de la pelota; llegar a 0 vidas abre el modal de fin de partida automáticamente.
-- [ ] El HUD de React (Puntuación/Vidas/Nivel) se actualiza en tiempo real reflejando el motor, sin ningún HUD ni overlay (incluido el de pausa con salto de nivel) dibujado dentro del canvas.
-- [ ] El botón "PAUSA"/"REANUDAR" pausa y reanuda el motor exactamente donde quedó; presionar `P` o `Escape` en el teclado también pausa/reanuda y el botón de React refleja ese cambio.
-- [ ] El botón "FIN" termina la partida inmediatamente y abre el modal de fin de partida con el puntaje alcanzado.
-- [ ] En el modal de fin, "GUARDAR PUNTUACIÓN" inserta una fila en la tabla `scores` con `game_id = "bloque-buster"` (reutilizando `saveScore` sin cambios).
-- [ ] "JUGAR DE NUEVO" reinicia completamente el motor (score, vidas, nivel 1, bloques) sin recargar la página.
-- [ ] `/juegos/bloque-buster` (detalle) y la pestaña "BLOQUE BUSTER" de `/salon-de-la-fama` muestran datos reales de `scores` para este `id` (ya genérico desde spec 07), sin cambios de código adicionales en esos consumidores.
-- [ ] Los sprites (paleta, pelota, bloques por color, frames de explosión) se cargan desde `public/games/bloque-buster/` y se ven correctamente escalados; los sonidos de rebote/rotura se reproducen sin bloquear la partida si el navegador rechaza el autoplay.
-- [ ] El canvas se redimensiona manteniendo proporción 4:3 al cambiar el tamaño de la ventana/viewport, sin romper colisiones ni el layout de bloques, en un viewport angosto y uno ancho.
-- [ ] Al salir de `/juegos/bloque-buster/jugar`, el motor se destruye correctamente: no quedan `requestAnimationFrame` corriendo ni listeners de teclado (`←`/`→`/`P`/`Escape`) activos fuera de esa pantalla.
+- [x] `npm run build` y `npm run lint` pasan sin errores.
+- [x] `/juegos/bloque-buster/jugar` renderiza el canvas real de Arkanoid en vez del arena mock de divs; los demás juegos mock (`serpentina`, `invasores`, etc.) siguen sin cambios.
+- [x] `←`/`→` mueven la paleta; no hay control por mouse.
+- [x] La pelota rebota en paredes y en la paleta (incluida la tolerancia vertical del original); al chocar con un bloque vivo, este se destruye con su animación de explosión, suma 10 puntos y la pelota invierte su velocidad vertical.
+- [x] Al destruir todos los bloques de un nivel, se carga el siguiente (de los 5 `LEVELS`, con su layout y velocidad propios); al completar el nivel 5, se dispara el modal de fin de partida igual que al perder las 3 vidas.
+- [x] Perder la pelota (cae debajo de la paleta) resta una vida y reinicia la posición de la pelota; llegar a 0 vidas abre el modal de fin de partida automáticamente.
+- [x] El HUD de React (Puntuación/Vidas/Nivel) se actualiza en tiempo real reflejando el motor, sin ningún HUD ni overlay (incluido el de pausa con salto de nivel) dibujado dentro del canvas.
+- [x] El botón "PAUSA"/"REANUDAR" pausa y reanuda el motor exactamente donde quedó; presionar `P` o `Escape` en el teclado también pausa/reanuda y el botón de React refleja ese cambio.
+- [x] El botón "FIN" termina la partida inmediatamente y abre el modal de fin de partida con el puntaje alcanzado.
+- [x] En el modal de fin, "GUARDAR PUNTUACIÓN" inserta una fila en la tabla `scores` con `game_id = "bloque-buster"` (reutilizando `saveScore` sin cambios).
+- [x] "JUGAR DE NUEVO" reinicia completamente el motor (score, vidas, nivel 1, bloques) sin recargar la página.
+- [x] `/juegos/bloque-buster` (detalle) y la pestaña "BLOQUE BUSTER" de `/salon-de-la-fama` muestran datos reales de `scores` para este `id` (ya genérico desde spec 07), sin cambios de código adicionales en esos consumidores.
+- [x] Los sprites (paleta, pelota, bloques por color, frames de explosión) se cargan desde `public/games/bloque-buster/` y se ven correctamente escalados; los sonidos de rebote/rotura se reproducen sin bloquear la partida si el navegador rechaza el autoplay.
+- [x] El canvas se redimensiona manteniendo proporción 4:3 al cambiar el tamaño de la ventana/viewport, sin romper colisiones ni el layout de bloques, en un viewport angosto y uno ancho.
+- [x] Al salir de `/juegos/bloque-buster/jugar`, el motor se destruye correctamente: no quedan `requestAnimationFrame` corriendo ni listeners de teclado (`←`/`→`/`P`/`Escape`) activos fuera de esa pantalla.
 
 ## Decisiones tomadas y descartadas
 
