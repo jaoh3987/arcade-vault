@@ -92,6 +92,9 @@ const LINE_SCORES = [0, 100, 300, 500, 800];
 // Reemplaza getComputedStyle(document.body, '--grid-line') del original: color
 // fijo consistente con el theme retro-arcade existente, sin depender del DOM.
 const GRID_LINE_COLOR = "rgba(255, 255, 255, 0.08)";
+// Equivalente fijo a --canvas-bg del original: delimita el tablero del fondo
+// circundante (letterbox de .crt-screen), que también es negro.
+const BOARD_BG_COLOR = "#0c0c14";
 interface Piece {
   type: number;
   shape: number[][];
@@ -275,6 +278,11 @@ export function createTetrisEngine(
   function draw() {
     const size = block();
     ctx.clearRect(0, 0, boardW, boardH);
+    // Fondo sólido del tablero: en el original (`--canvas-bg`) delimita
+    // visualmente los bordes del tablero frente al fondo de la página; sin él,
+    // las celdas vacías del borde se confunden con el letterbox circundante.
+    ctx.fillStyle = BOARD_BG_COLOR;
+    ctx.fillRect(0, 0, boardW, boardH);
     drawGrid();
     for (let r = 0; r < ROWS; r++)
       for (let c = 0; c < COLS; c++) drawBlock(ctx, c, r, board[r][c], size);

@@ -86,13 +86,15 @@ export default function CaidaCanvas({
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
-      const prevW = boardCanvas.width;
-      const prevH = boardCanvas.height;
-      const { w: nw, h: nh } = layout(
+      // Comparar antes de escribir en canvas.width/height: asignarlos limpia el
+      // bitmap incluso con el mismo valor, y el preview NEXT solo se redibuja
+      // bajo demanda (a diferencia del tablero, que se repinta cada frame).
+      const { w: nw, h: nh } = fitBoard(
         entry.contentRect.width,
         entry.contentRect.height,
       );
-      if (nw === prevW && nh === prevH) return;
+      if (nw === boardCanvas.width && nh === boardCanvas.height) return;
+      layout(entry.contentRect.width, entry.contentRect.height);
       engine.resize(nw, nh);
     });
     observer.observe(container);
@@ -113,7 +115,13 @@ export default function CaidaCanvas({
         justifyContent: "center",
       }}
     >
-      <canvas ref={boardCanvasRef} style={{ display: "block" }} />
+      <canvas
+        ref={boardCanvasRef}
+        style={{
+          display: "block",
+          border: "1px solid rgba(255, 255, 255, 0.15)",
+        }}
+      />
       <canvas
         ref={nextCanvasRef}
         style={{

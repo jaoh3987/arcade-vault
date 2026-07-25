@@ -1,6 +1,6 @@
 # SPEC 08 — Tetris jugable (CAÍDA)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** [05-supabase-conexion-base](./05-supabase-conexion-base.md), [06-asteroids-jugable](./06-asteroids-jugable.md), [07-leaderboard-global-tabla-juegos](./07-leaderboard-global-tabla-juegos.md) (reutiliza la tabla `scores` y `lib/scores.ts` ya existentes)
 > **Fecha:** 2026-07-25
 > **Objetivo:** Portar Tetris de `references/started-games/03-tetris/` a un componente jugable real en `/juegos/caida/jugar`, integrado con el HUD y leaderboard existentes, reutilizando el `id` `"caida"` ya presente en `GAMES`.
@@ -95,18 +95,18 @@ export default function CaidaCanvas(props: {
 
 ## Criterios de aceptación
 
-- [ ] `npm run build` y `npm run lint` pasan sin errores.
-- [ ] `/juegos/caida/jugar` renderiza el canvas real de Tetris (tablero + preview NEXT) en vez del arena mock de divs; los demás juegos mock (`bloque-buster`, `serpentina`, etc.) siguen sin cambios.
-- [ ] `←`/`→` mueven la pieza, `↓` hace soft drop (+1 pt/fila), `↑` y `X` rotan con wall-kick, `Espacio` hace hard drop (+2 pt/celda); la pieza fantasma (ghost) se ve semitransparente en su posición de caída.
-- [ ] Limpiar líneas suma puntos según `LINE_SCORES = [0,100,300,500,800]` multiplicado por el nivel actual, y el nivel sube cada 10 líneas acelerando la caída (`dropInterval = max(100, 1000-(nivel-1)*90)`).
-- [ ] El HUD de React (Puntuación/Líneas/Nivel) se actualiza en tiempo real reflejando el motor, sin ningún HUD numérico dibujado dentro del canvas (el único dibujo adicional es el preview NEXT en su propio canvas).
-- [ ] El botón "PAUSA"/"REANUDAR" pausa y reanuda el motor exactamente donde quedó; presionar `P` en el teclado también pausa/reanuda y el botón de React refleja ese cambio.
-- [ ] El botón "FIN" termina la partida inmediatamente y abre el modal de fin de partida con el puntaje alcanzado; que una pieza nueva no quepa al hacer `spawn` también dispara el mismo modal automáticamente.
-- [ ] En el modal de fin, "GUARDAR PUNTUACIÓN" inserta una fila en la tabla `scores` con `game_id = "caida"` (reutilizando `saveScore` sin cambios).
-- [ ] "JUGAR DE NUEVO" reinicia completamente el motor (tablero, score, líneas, nivel, next) sin recargar la página.
-- [ ] `/juegos/caida` (detalle) y la pestaña "CAÍDA" de `/salon-de-la-fama` muestran datos reales de `scores` para este `id` (ya genérico desde spec 07), sin cambios de código adicionales en esos consumidores.
-- [ ] El canvas del tablero se redimensiona manteniendo proporción 1:2 (y el de NEXT como cuadrado) al cambiar el tamaño de la ventana, sin romper colisiones ni el layout, en un viewport angosto y uno ancho.
-- [ ] Al salir de `/juegos/caida/jugar`, el motor se destruye correctamente: no quedan `requestAnimationFrame` corriendo ni listeners de teclado (`P`/`X`/flechas/espacio) activos fuera de esa pantalla.
+- [x] `npm run build` y `npm run lint` pasan sin errores.
+- [x] `/juegos/caida/jugar` renderiza el canvas real de Tetris (tablero + preview NEXT) en vez del arena mock de divs; los demás juegos mock (`bloque-buster`, `serpentina`, etc.) siguen sin cambios.
+- [x] `←`/`→` mueven la pieza, `↓` hace soft drop (+1 pt/fila), `↑` y `X` rotan con wall-kick, `Espacio` hace hard drop (+2 pt/celda); la pieza fantasma (ghost) se ve semitransparente en su posición de caída.
+- [x] Limpiar líneas suma puntos según `LINE_SCORES = [0,100,300,500,800]` multiplicado por el nivel actual, y el nivel sube cada 10 líneas acelerando la caída (`dropInterval = max(100, 1000-(nivel-1)*90)`).
+- [x] El HUD de React (Puntuación/Líneas/Nivel) se actualiza en tiempo real reflejando el motor, sin ningún HUD numérico dibujado dentro del canvas (el único dibujo adicional es el preview NEXT en su propio canvas).
+- [x] El botón "PAUSA"/"REANUDAR" pausa y reanuda el motor exactamente donde quedó; presionar `P` en el teclado también pausa/reanuda y el botón de React refleja ese cambio.
+- [x] El botón "FIN" termina la partida inmediatamente y abre el modal de fin de partida con el puntaje alcanzado; que una pieza nueva no quepa al hacer `spawn` también dispara el mismo modal automáticamente.
+- [x] En el modal de fin, "GUARDAR PUNTUACIÓN" inserta una fila en la tabla `scores` con `game_id = "caida"` (reutilizando `saveScore` sin cambios).
+- [x] "JUGAR DE NUEVO" reinicia completamente el motor (tablero, score, líneas, nivel, next) sin recargar la página.
+- [x] `/juegos/caida` (detalle) y la pestaña "CAÍDA" de `/salon-de-la-fama` muestran datos reales de `scores` para este `id` (ya genérico desde spec 07), sin cambios de código adicionales en esos consumidores.
+- [x] El canvas del tablero se redimensiona manteniendo proporción 1:2 (y el de NEXT como cuadrado) al cambiar el tamaño de la ventana, sin romper colisiones ni el layout, en un viewport angosto y uno ancho.
+- [x] Al salir de `/juegos/caida/jugar`, el motor se destruye correctamente: no quedan `requestAnimationFrame` corriendo ni listeners de teclado (`P`/`X`/flechas/espacio) activos fuera de esa pantalla.
 
 ## Decisiones tomadas y descartadas
 
