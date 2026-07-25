@@ -17,12 +17,17 @@ import BloqueBusterCanvas, {
   type ArkanoidCanvasHandle,
 } from "@/components/games/bloque-buster/bloque-buster-canvas";
 import type { ArkanoidCallbacks } from "@/components/games/bloque-buster/engine";
+import SerpentinaCanvas, {
+  type SnakeCanvasHandle,
+} from "@/components/games/serpentina/serpentina-canvas";
+import type { SnakeCallbacks } from "@/components/games/serpentina/engine";
 export default function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
   const avUser = useAvUser();
   const isAsteroides = game.id === "asteroides";
   const isCaida = game.id === "caida";
   const isBloqueBuster = game.id === "bloque-buster";
+  const isSerpentina = game.id === "serpentina";
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
   const [asteroidesLevel, setAsteroidesLevel] = useState(1);
@@ -30,6 +35,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   const [caidaLevel, setCaidaLevel] = useState(1);
   const [lines, setLines] = useState(0);
   const [bloqueBusterLevel, setBloqueBusterLevel] = useState(1);
+  const [serpentinaLevel, setSerpentinaLevel] = useState(1);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [customName, setCustomName] = useState<string | null>(null);
@@ -40,20 +46,31 @@ export default function GamePlayer({ game }: { game: Game }) {
       ? caidaLevel
       : isBloqueBuster
         ? bloqueBusterLevel
-        : 1 + Math.floor(score / 2500);
+        : isSerpentina
+          ? serpentinaLevel
+          : 1 + Math.floor(score / 2500);
   const name = customName ?? avUser?.name ?? "INVITADO";
   const canvasRef = useRef<AsteroidsCanvasHandle>(null);
   const caidaCanvasRef = useRef<TetrisCanvasHandle>(null);
   const bloqueBusterCanvasRef = useRef<ArkanoidCanvasHandle>(null);
-  // Puntaje autoincremental simulado, solo para los juegos mock (no ASTEROIDES/CAÍDA/BLOQUE BUSTER).
+  const serpentinaCanvasRef = useRef<SnakeCanvasHandle>(null);
+  // Puntaje autoincremental simulado, solo para los juegos mock (no ASTEROIDES/CAÍDA/BLOQUE BUSTER/SERPENTINA).
   useEffect(() => {
-    if (isAsteroides || isCaida || isBloqueBuster || over || paused) return;
+    if (
+      isAsteroides ||
+      isCaida ||
+      isBloqueBuster ||
+      isSerpentina ||
+      over ||
+      paused
+    )
+      return;
     const t = setInterval(
       () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
       220,
     );
     return () => clearInterval(t);
-  }, [isAsteroides, isCaida, isBloqueBuster, over, paused]);
+  }, [isAsteroides, isCaida, isBloqueBuster, isSerpentina, over, paused]);
   const asteroidsCallbacks: AsteroidsCallbacks = {
     onScoreChange: setScore,
     onLivesChange: setLives,
@@ -84,6 +101,16 @@ export default function GamePlayer({ game }: { game: Game }) {
       setOver(true);
     },
   };
+  const snakeCallbacks: SnakeCallbacks = {
+    onScoreChange: setScore,
+    onLivesChange: setLives,
+    onLevelChange: setSerpentinaLevel,
+    onPauseChange: setPaused,
+    onGameOver: (finalScore) => {
+      setScore(finalScore);
+      setOver(true);
+    },
+  };
   const togglePause = () => {
     if (isCaida) {
       caidaCanvasRef.current?.setPaused(!paused);
@@ -91,6 +118,10 @@ export default function GamePlayer({ game }: { game: Game }) {
     }
     if (isBloqueBuster) {
       bloqueBusterCanvasRef.current?.setPaused(!paused);
+      return;
+    }
+    if (isSerpentina) {
+      serpentinaCanvasRef.current?.setPaused(!paused);
       return;
     }
     setPaused((p) => {
@@ -106,6 +137,8 @@ export default function GamePlayer({ game }: { game: Game }) {
       caidaCanvasRef.current?.forceGameOver();
     } else if (isBloqueBuster) {
       bloqueBusterCanvasRef.current?.forceGameOver();
+    } else if (isSerpentina) {
+      serpentinaCanvasRef.current?.forceGameOver();
     } else {
       setOver(true);
     }
@@ -120,6 +153,8 @@ export default function GamePlayer({ game }: { game: Game }) {
       caidaCanvasRef.current?.restart();
     } else if (isBloqueBuster) {
       bloqueBusterCanvasRef.current?.restart();
+    } else if (isSerpentina) {
+      serpentinaCanvasRef.current?.restart();
     } else {
       setScore(0);
     }
@@ -193,6 +228,11 @@ export default function GamePlayer({ game }: { game: Game }) {
             <BloqueBusterCanvas
               ref={bloqueBusterCanvasRef}
               callbacks={arkanoidCallbacks}
+            />
+          ) : isSerpentina ? (
+            <SerpentinaCanvas
+              ref={serpentinaCanvasRef}
+              callbacks={snakeCallbacks}
             />
           ) : (
             <div className="game-arena">

@@ -1,6 +1,6 @@
 # SPEC 10 — Serpentina jugable (SNAKE)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** [05-supabase-conexion-base](./05-supabase-conexion-base.md), [06-asteroids-jugable](./06-asteroids-jugable.md), [07-leaderboard-global-tabla-juegos](./07-leaderboard-global-tabla-juegos.md) (reutiliza la tabla `scores` y `lib/scores.ts` ya existentes)
 > **Fecha:** 2026-07-25
 > **Objetivo:** Construir un motor de Snake jugable en `/juegos/serpentina/jugar`, integrado con el HUD y leaderboard existentes, reutilizando el `id` `"serpentina"` ya presente en `GAMES` y el spritesheet de frutas de `references/started-games/05-snakes-assets/`.
@@ -115,22 +115,22 @@ export default function SerpentinaCanvas(props: {
 
 ## Criterios de aceptación
 
-- [ ] `npm run build` y `npm run lint` pasan sin errores.
-- [ ] `/juegos/serpentina/jugar` renderiza el canvas real en vez del arena mock; los demás juegos mock (`gloton`, `invasores`, `ranaria`, `duelo-pixel`) siguen sin cambios.
-- [ ] La serpiente arranca con 3 segmentos en el centro moviéndose a la derecha y avanza sola por ticks; flechas y `WASD` cambian de dirección.
-- [ ] **No es posible suicidarse con un giro de 180°**, ni siquiera pulsando dos teclas perpendiculares dentro del mismo tick (ej. `↑` seguida inmediata de `←` yendo a la derecha).
-- [ ] Comer una fruta suma `10 × nivel` puntos, alarga la serpiente en 1 segmento y respawnea la comida en una celda libre, con una fruta aleatoria distinta del spritesheet.
-- [ ] Cada 5 frutas sube el nivel (tope 10) y el tick se acelera de forma perceptible.
-- [ ] Chocar contra una pared o contra el propio cuerpo termina la partida al instante y abre el modal de fin; el HUD de vidas pasa de `♥` a `—`.
-- [ ] El HUD de React (Puntuación/Vidas/Nivel) refleja el motor en tiempo real, sin ningún HUD ni overlay dibujado dentro del canvas.
-- [ ] "PAUSA"/"REANUDAR" pausa y reanuda exactamente donde quedó; `P` y `Escape` también, y el botón de React refleja ese cambio.
-- [ ] "FIN" termina la partida inmediatamente y abre el modal con el puntaje alcanzado.
-- [ ] En el modal, "GUARDAR PUNTUACIÓN" inserta una fila en `scores` con `game_id = "serpentina"` (reutilizando `saveScore` sin cambios).
-- [ ] "JUGAR DE NUEVO" reinicia todo (score 0, nivel 1, serpiente de 3, vidas 1) sin recargar.
-- [ ] `/juegos/serpentina` y la pestaña "SERPENTINA" de `/salon-de-la-fama` muestran datos reales de `scores` para este `id`, sin cambios de código adicionales en esos consumidores.
-- [ ] Las frutas se cargan desde `public/games/serpentina/` y se ven **sin deformar** (aspecto original preservado, centradas en su celda).
-- [ ] El canvas se mantiene cuadrado (1:1) tanto en un viewport angosto como en uno ancho y bajo, sin desalinear la grilla respecto a la serpiente ni a la fruta.
-- [ ] Al salir de `/juegos/serpentina/jugar` no quedan `requestAnimationFrame` corriendo ni listeners de teclado activos.
+- [x] `npm run build` y `npm run lint` pasan sin errores.
+- [x] `/juegos/serpentina/jugar` renderiza el canvas real en vez del arena mock; los demás juegos mock (`gloton`, `invasores`, `ranaria`, `duelo-pixel`) siguen sin cambios.
+- [x] La serpiente arranca con 3 segmentos en el centro moviéndose a la derecha y avanza sola por ticks; flechas y `WASD` cambian de dirección.
+- [x] **No es posible suicidarse con un giro de 180°**, ni siquiera pulsando dos teclas perpendiculares dentro del mismo tick (ej. `↑` seguida inmediata de `←` yendo a la derecha).
+- [x] Comer una fruta suma `10 × nivel` puntos, alarga la serpiente en 1 segmento y respawnea la comida en una celda libre, con una fruta aleatoria distinta del spritesheet.
+- [x] Cada 5 frutas sube el nivel (tope 10) y el tick se acelera de forma perceptible.
+- [x] Chocar contra una pared o contra el propio cuerpo termina la partida al instante y abre el modal de fin; el HUD de vidas pasa de `♥` a `—`.
+- [x] El HUD de React (Puntuación/Vidas/Nivel) refleja el motor en tiempo real, sin ningún HUD ni overlay dibujado dentro del canvas.
+- [x] "PAUSA"/"REANUDAR" pausa y reanuda exactamente donde quedó; `P` y `Escape` también, y el botón de React refleja ese cambio.
+- [x] "FIN" termina la partida inmediatamente y abre el modal con el puntaje alcanzado.
+- [x] En el modal, "GUARDAR PUNTUACIÓN" inserta una fila en `scores` con `game_id = "serpentina"` (reutilizando `saveScore` sin cambios).
+- [x] "JUGAR DE NUEVO" reinicia todo (score 0, nivel 1, serpiente de 3, vidas 1) sin recargar.
+- [x] `/juegos/serpentina` y la pestaña "SERPENTINA" de `/salon-de-la-fama` muestran datos reales de `scores` para este `id`, sin cambios de código adicionales en esos consumidores.
+- [x] Las frutas se cargan desde `public/games/serpentina/` y se ven **sin deformar** (aspecto original preservado, centradas en su celda).
+- [x] El canvas se mantiene cuadrado (1:1) tanto en un viewport angosto como en uno ancho y bajo, sin desalinear la grilla respecto a la serpiente ni a la fruta.
+- [x] Al salir de `/juegos/serpentina/jugar` no quedan `requestAnimationFrame` corriendo ni listeners de teclado activos.
 
 ## Decisiones tomadas y descartadas
 
