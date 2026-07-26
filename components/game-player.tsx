@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Game } from "@/lib/data";
 import { useAvUser } from "@/lib/av-user";
@@ -54,23 +54,6 @@ export default function GamePlayer({ game }: { game: Game }) {
   const caidaCanvasRef = useRef<TetrisCanvasHandle>(null);
   const bloqueBusterCanvasRef = useRef<ArkanoidCanvasHandle>(null);
   const serpentinaCanvasRef = useRef<SnakeCanvasHandle>(null);
-  // Puntaje autoincremental simulado, solo para los juegos mock (no ASTEROIDES/CAÍDA/BLOQUE BUSTER/SERPENTINA).
-  useEffect(() => {
-    if (
-      isAsteroides ||
-      isCaida ||
-      isBloqueBuster ||
-      isSerpentina ||
-      over ||
-      paused
-    )
-      return;
-    const t = setInterval(
-      () => setScore((s) => s + Math.floor(10 + Math.random() * 90)),
-      220,
-    );
-    return () => clearInterval(t);
-  }, [isAsteroides, isCaida, isBloqueBuster, isSerpentina, over, paused]);
   const asteroidsCallbacks: AsteroidsCallbacks = {
     onScoreChange: setScore,
     onLivesChange: setLives,
