@@ -44,6 +44,8 @@ No test runner is configured yet.
 - Styling via Tailwind CSS v4 through `@tailwindcss/postcss` (see `postcss.config.mjs`); no `tailwind.config` file (v4 uses CSS-based config). The retro arcade theme (fonts, neon palette, `.game-arena`, scanlines, etc.) is custom CSS in `app/globals.css`.
 - TypeScript strict mode is on.
 
+When you need to implement a new game, add the game to the list and implement the game in the folder `/components/games/<slug>` follow the pattern of the existing games. (see `references/implemented-games.md`, when you need check witch games are implemneted an d how to implement new ones).
+
 ## Services & environment
 
 - **Supabase** — leaderboard persistence. Also available as an MCP server (`.mcp.json`, project `mbrtzdbvvjcgjkqgrllm`) for inspecting tables, running SQL and migrations. Env vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
