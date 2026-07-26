@@ -1,6 +1,6 @@
 # SPEC 11 — Catálogo real de juegos + tabla `games` en Supabase
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** [05-supabase-conexion-base](./05-supabase-conexion-base.md), [06-asteroids-jugable](./06-asteroids-jugable.md), [07-leaderboard-global-tabla-juegos](./07-leaderboard-global-tabla-juegos.md) (recorta y protege la tabla `scores` ya existente)
 > **Fecha:** 2026-07-26
 > **Objetivo:** Dejar en el catálogo (`GAMES` de `lib/data.ts`) solo los 4 juegos con motor real, y crear en Supabase una tabla `games` que registre ese catálogo y a la que `scores` quede referenciada por clave foránea, de modo que los juegos nuevos se den de alta ahí al implementarse.
