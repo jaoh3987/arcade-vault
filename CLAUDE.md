@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Arcade Vault — a platform to play retro arcade games online and compete for high scores (per README.md, in Spanish). No longer a scaffold: it has a full retro-arcade UI, four playable games (Asteroids, Tetris/"Caída", Breakout/"Bloque Buster", Snake/"Serpentina"), a Supabase-backed global leaderboard, and a contact form via Resend.
 
-Built with Spec Driven Design using the `/spec` and `/spec-impl` workflow from the [fernando-skills](https://github.com/Klerith/fernando-skills) skill pack (installed via `npx skills@latest add Klerith/fernando-skills`). All design lives in `specs/` (specs 01–10, all `Implementado`). **Always look in `specs/` before implementing** — features that seem new usually already have a spec, and new features should get a spec first.
+Built with Spec Driven Design using the `/spec` and `/spec-impl` workflow from the [fernando-skills](https://github.com/Klerith/fernando-skills) skill pack (installed via `npx skills@latest add Klerith/fernando-skills`). All design lives in `specs/` (specs 01–11). **Always look in `specs/` before implementing** — features that seem new usually already have a spec, and new features should get a spec first.
 
 ## Skills
 
@@ -33,7 +33,7 @@ No test runner is configured yet.
 ## Architecture
 
 - **App Router only** (`app/`) — no Pages Router. Routes: `/` (landing), `/biblioteca` (game library with search/filters and grid/table views), `/juegos/[id]` (game detail + leaderboard), `/juegos/[id]/jugar` (playable screen), `/salon-de-la-fama` (global Hall of Fame), `/acerca-de` (about + contact form with a `actions.ts` server action sending HTML email via Resend), `/login` (mock login, `localStorage`-based via `lib/av-user.ts`).
-- **Game catalog** lives in `GAMES` in `lib/data.ts`, keyed by `id` (slug). Adding a game to the platform starts with an entry there.
+- **Game catalog** lives in `GAMES` in `lib/data.ts`, keyed by `id` (slug) — this is the source of truth the UI reads from, not Supabase. Only the 4 playable games are listed there (spec 11 removed the mock placeholders). Registering a new game requires 3 steps kept in sync: (1) an entry in `GAMES`, (2) a matching row in the Supabase `games` table (added via migration — `scores.game_id` has a foreign key to `games.id`, so saving a score for an unregistered game fails), and (3) a `.cover-*` class in `app/globals.css`. Run `npm run check:games` to verify `GAMES` and the `games` table agree.
 - **Playable games follow a strict three-layer pattern** (canonical reference: spec 06 / `components/games/asteroids/`):
   1. `components/games/<slug>/engine.ts` — framework-free factory `create<Name>Engine(canvas, callbacks)`; all state in the closure (no module globals), no HUD/overlays drawn on canvas, observable state exits via callbacks, exposes `setPaused`/`forceGameOver`/`restart`/`resize`/`destroy`.
   2. `components/games/<slug>/<slug>-canvas.tsx` — `"use client"` adapter: mounts the engine once, keeps callbacks fresh via a `callbacksRef`, wires a `ResizeObserver` → `engine.resize`, cleans up on unmount, and exposes a subset of the handle via `useImperativeHandle`.
