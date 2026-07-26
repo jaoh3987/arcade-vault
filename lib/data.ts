@@ -14,7 +14,7 @@ export interface Game {
 export const GAMES: Game[] = [
   {
     id: "bloque-buster",
-    title: "BLOQUE BUSTER",
+    title: "ARKANOID",
     short: "Rebota la pelota y destruye muros de neón.",
     long: "Pilota una nave-paleta y rebota un núcleo de plasma para pulverizar muros de bloques cromáticos. Cada nivel reorganiza la grilla en patrones imposibles. ¿Hasta dónde llegará tu racha?",
     cat: "ARCADE",
@@ -25,7 +25,7 @@ export const GAMES: Game[] = [
   },
   {
     id: "caida",
-    title: "CAÍDA",
+    title: "TETRIX",
     short: "Encaja las piezas antes de que el techo te aplaste.",
     long: "Piezas geométricas descienden desde la oscuridad. Rótalas, encástralas y limpia líneas para sobrevivir. La velocidad aumenta sin piedad cada 10 líneas.",
     cat: "PUZZLE",
@@ -36,7 +36,7 @@ export const GAMES: Game[] = [
   },
   {
     id: "serpentina",
-    title: "SERPENTINA",
+    title: "SNAKE",
     short: "Crece sin morder tu propia cola.",
     long: "Una serpiente de luz recorre la grilla buscando núcleos magenta. Cada bocado la alarga y la hace más veloz. Un movimiento en falso y se devora a sí misma.",
     cat: "ARCADE",

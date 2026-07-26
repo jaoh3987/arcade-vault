@@ -54,7 +54,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   const caidaCanvasRef = useRef<TetrisCanvasHandle>(null);
   const bloqueBusterCanvasRef = useRef<ArkanoidCanvasHandle>(null);
   const serpentinaCanvasRef = useRef<SnakeCanvasHandle>(null);
-  // Puntaje autoincremental simulado, solo para los juegos mock (no ASTEROIDES/CAÍDA/BLOQUE BUSTER/SERPENTINA).
+  // Puntaje autoincremental simulado, solo para los juegos mock (no ASTEROIDES/TETRIX/ARKANOID/SNAKE).
   useEffect(() => {
     if (
       isAsteroides ||

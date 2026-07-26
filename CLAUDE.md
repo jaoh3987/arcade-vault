@@ -6,13 +6,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Arcade Vault — a platform to play games online and compete for high scores (per README.md, in Spanish). Currently a fresh `create-next-app` scaffold with no game features implemented yet.
+Arcade Vault — a platform to play retro arcade games online and compete for high scores (per README.md, in Spanish). No longer a scaffold: it has a full retro-arcade UI, four playable games (Asteroids, Tetris/"Caída", Breakout/"Bloque Buster", Snake/"Serpentina"), a Supabase-backed global leaderboard, and a contact form via Resend.
 
-Built with Spec Driven Design using the `/spec` and `/spec-impl` workflow from the [fernando-skills](https://github.com/Klerith/fernando-skills) skill pack (installed via `npx skills@latest add Klerith/fernando-skills`). Look for specs before implementing features that seem to already have a design.
+Built with Spec Driven Design using the `/spec` and `/spec-impl` workflow from the [fernando-skills](https://github.com/Klerith/fernando-skills) skill pack (installed via `npx skills@latest add Klerith/fernando-skills`). All design lives in `specs/` (specs 01–10, all `Implementado`). **Always look in `specs/` before implementing** — features that seem new usually already have a spec, and new features should get a spec first.
 
 ## Skills
 
-Usa siempre /frontend-design para diseñar antes de implementar, las interfaces de usuario y obtener una propuesta de diseño con imágenes, tipografía, estilos, etc.
+- Usa siempre `/frontend-design` para diseñar antes de implementar las interfaces de usuario y obtener una propuesta de diseño con imágenes, tipografía, estilos, etc.
+- `/spec` y `/spec-impl` — flujo general de Spec Driven Design (crear spec → aprobar → implementar).
+- `/spec-juego <carpeta|id>` — skill propio del repo (`.claude/skills/spec-juego/`): genera la spec para portar un juego vanilla JS de `references/started-games/` al patrón de tres capas (engine → canvas adapter → GamePlayer). Úsalo antes de hacer jugable un juego del catálogo que hoy es mock; nunca escribe código de juego, solo la spec.
 
 ## Commands
 
@@ -30,10 +32,23 @@ No test runner is configured yet.
 
 ## Architecture
 
-- **App Router only** (`app/`) — no Pages Router. Root layout at `app/layout.tsx`, home page at `app/page.tsx`.
+- **App Router only** (`app/`) — no Pages Router. Routes: `/` (landing), `/biblioteca` (game library with search/filters and grid/table views), `/juegos/[id]` (game detail + leaderboard), `/juegos/[id]/jugar` (playable screen), `/salon-de-la-fama` (global Hall of Fame), `/acerca-de` (about + contact form with a `actions.ts` server action sending HTML email via Resend), `/login` (mock login, `localStorage`-based via `lib/av-user.ts`).
+- **Game catalog** lives in `GAMES` in `lib/data.ts`, keyed by `id` (slug). Adding a game to the platform starts with an entry there.
+- **Playable games follow a strict three-layer pattern** (canonical reference: spec 06 / `components/games/asteroids/`):
+  1. `components/games/<slug>/engine.ts` — framework-free factory `create<Name>Engine(canvas, callbacks)`; all state in the closure (no module globals), no HUD/overlays drawn on canvas, observable state exits via callbacks, exposes `setPaused`/`forceGameOver`/`restart`/`resize`/`destroy`.
+  2. `components/games/<slug>/<slug>-canvas.tsx` — `"use client"` adapter: mounts the engine once, keeps callbacks fresh via a `callbacksRef`, wires a `ResizeObserver` → `engine.resize`, cleans up on unmount, and exposes a subset of the handle via `useImperativeHandle`.
+  3. `components/game-player.tsx` — one `isX = game.id === "<slug>"` flag per real game; swaps the mock arena for the canvas, wires HUD state and the PAUSA/FIN/JUGAR DE NUEVO buttons.
+- **Scores/leaderboard are generic by `game.id`** since spec 07: table `scores` in Supabase, helpers in `lib/scores.ts` (`saveScore`, `getTopScores`, `formatScoreDate`), clients in `lib/supabase/{client,server}.ts` (`@supabase/ssr`). Porting a new game must NOT touch persistence — only the engine + integration vary.
+- Static game assets (spritesheets, etc.) go in `public/games/<slug>/`; original vanilla JS sources being ported live in `references/started-games/`.
 - Path alias `@/*` maps to the repo root (`tsconfig.json`).
-- Styling via Tailwind CSS v4 through `@tailwindcss/postcss` (see `postcss.config.mjs`); no `tailwind.config` file (v4 uses CSS-based config in `app/globals.css`).
+- Styling via Tailwind CSS v4 through `@tailwindcss/postcss` (see `postcss.config.mjs`); no `tailwind.config` file (v4 uses CSS-based config). The retro arcade theme (fonts, neon palette, `.game-arena`, scanlines, etc.) is custom CSS in `app/globals.css`.
 - TypeScript strict mode is on.
+
+## Services & environment
+
+- **Supabase** — leaderboard persistence. Also available as an MCP server (`.mcp.json`, project `mbrtzdbvvjcgjkqgrllm`) for inspecting tables, running SQL and migrations. Env vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- **Resend** — contact-form email from `/acerca-de`. Env vars: `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`.
+- Copy `.env.example` to `.env.local` (never commit `.env.local`).
 
 ## Version note
 
