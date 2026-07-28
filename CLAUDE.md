@@ -16,6 +16,10 @@ Built with Spec Driven Design using the `/spec` and `/spec-impl` workflow from t
 - `/spec` y `/spec-impl` — flujo general de Spec Driven Design (crear spec → aprobar → implementar).
 - `/spec-juego <carpeta|id>` — skill propio del repo (`.claude/skills/spec-juego/`): genera la spec para portar un juego vanilla JS de `references/started-games/` al patrón de tres capas (engine → canvas adapter → GamePlayer). Úsalo antes de hacer jugable un juego del catálogo que hoy es mock; nunca escribe código de juego, solo la spec.
 
+## Agents
+
+- `game-planner` (`.claude/agents/game-planner.md`) — subagente que decide qué juego debería añadirse después al catálogo: analiza `GAMES`, detecta huecos por categoría/mecánica, investiga candidatos (con búsqueda web) y entrega una recomendación razonada con alternativas descartadas. No escribe código ni specs. Recuerda sugerencias previas en `.claude/agents/game-planner/memory/` y mantiene la bitácora legible `references/game-suggestions-todo.md`. Flujo completo: `game-planner` → (si se acepta) `/spec-juego` → `/spec-impl`.
+
 ## Commands
 
 - `npm run dev` — start the dev server (Next.js App Router)
