@@ -19,6 +19,7 @@ Built with Spec Driven Design using the `/spec` and `/spec-impl` workflow from t
 ## Agents
 
 - `game-planner` (`.claude/agents/game-planner.md`) — subagente que decide qué juego debería añadirse después al catálogo: analiza `GAMES`, detecta huecos por categoría/mecánica, investiga candidatos (con búsqueda web) y entrega una recomendación razonada con alternativas descartadas. No escribe código ni specs. Recuerda sugerencias previas en `.claude/agents/game-planner/memory/` y mantiene la bitácora legible `references/game-suggestions-todo.md`. Flujo completo: `game-planner` → (si se acepta) `/spec-juego` → `/spec-impl`.
+- `game-jam` (`.claude/agents/game-jam.md`) — subagente que recibe un tema libre y diseña desde cero un juego original (sin fuente vanilla JS que portar) para Arcade Vault, dejando al menos dos specs completos en `specs/game-jam/<slug>/` (`01-<slug>-motor.md` y `02-<slug>-integracion.md`), siguiendo el formato de specs 08/09/10. No escribe código de juego ni toca `lib/data.ts`/`app/globals.css`/`components/`. Flujo completo: `game-jam <tema>` → revisar/aprobar los specs en `specs/game-jam/<slug>/` → `/spec-impl` sobre cada uno.
 
 ## Commands
 
