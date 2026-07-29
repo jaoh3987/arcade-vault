@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useImperativeHandle, useRef } from "react";
+import type { GameAction } from "@/components/games/gamepad/actions";
 import {
   createSnakeEngine,
   type SnakeCallbacks,
@@ -10,6 +11,7 @@ export interface SnakeCanvasHandle {
   setPaused(paused: boolean): void;
   forceGameOver(): void;
   restart(): void;
+  pressAction(action: GameAction, pressed: boolean): void;
 }
 // Aspecto fijo del tablero (equivalente al 630x630 del original). `.crt-screen` (el
 // marco compartido por todos los juegos) es 4:3, así que el tablero se letterboxea
@@ -39,6 +41,8 @@ export default function SerpentinaCanvas({
       setPaused: (paused) => engineRef.current?.setPaused(paused),
       forceGameOver: () => engineRef.current?.forceGameOver(),
       restart: () => engineRef.current?.restart(),
+      pressAction: (action, pressed) =>
+        engineRef.current?.pressAction(action, pressed),
     }),
     [],
   );

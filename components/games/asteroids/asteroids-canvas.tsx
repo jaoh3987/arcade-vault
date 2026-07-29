@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useImperativeHandle, useRef } from "react";
 import type { SkinId } from "@/lib/skins";
+import type { GameAction } from "@/components/games/gamepad/actions";
 import {
   createAsteroidsEngine,
   type AsteroidsCallbacks,
@@ -11,6 +12,7 @@ export interface AsteroidsCanvasHandle {
   setPaused(paused: boolean): void;
   forceGameOver(): void;
   restart(): void;
+  pressAction(action: GameAction, pressed: boolean): void;
 }
 // Aspecto fijo del canvas (equivalente al 800x600 del original), responsive al contenedor.
 const ASPECT_W = 4;
@@ -47,6 +49,8 @@ export default function AsteroidsCanvas({
       setPaused: (paused) => engineRef.current?.setPaused(paused),
       forceGameOver: () => engineRef.current?.forceGameOver(),
       restart: () => engineRef.current?.restart(),
+      pressAction: (action, pressed) =>
+        engineRef.current?.pressAction(action, pressed),
     }),
     [],
   );

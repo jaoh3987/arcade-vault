@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useImperativeHandle, useRef } from "react";
+import type { GameAction } from "@/components/games/gamepad/actions";
 import {
   createArkanoidEngine,
   type ArkanoidCallbacks,
@@ -10,6 +11,7 @@ export interface ArkanoidCanvasHandle {
   setPaused(paused: boolean): void;
   forceGameOver(): void;
   restart(): void;
+  pressAction(action: GameAction, pressed: boolean): void;
 }
 // Aspecto fijo del canvas (equivalente al 800x600 del original), responsive al contenedor.
 const ASPECT_W = 4;
@@ -37,6 +39,8 @@ export default function BloqueBusterCanvas({
       setPaused: (paused) => engineRef.current?.setPaused(paused),
       forceGameOver: () => engineRef.current?.forceGameOver(),
       restart: () => engineRef.current?.restart(),
+      pressAction: (action, pressed) =>
+        engineRef.current?.pressAction(action, pressed),
     }),
     [],
   );
