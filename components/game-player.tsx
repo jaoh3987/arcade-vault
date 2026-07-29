@@ -3,8 +3,10 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Game } from "@/lib/data";
 import { useAvUser } from "@/lib/av-user";
+import { useGameSkin, setGameSkin } from "@/lib/skins";
 import { createClient } from "@/lib/supabase/client";
 import { saveScore as saveScoreRemote } from "@/lib/scores";
+import SkinPicker from "@/components/skin-picker";
 import AsteroidsCanvas, {
   type AsteroidsCanvasHandle,
 } from "@/components/games/asteroids/asteroids-canvas";
@@ -24,6 +26,7 @@ import type { SnakeCallbacks } from "@/components/games/serpentina/engine";
 export default function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
   const avUser = useAvUser();
+  const skin = useGameSkin(game.id);
   const isAsteroides = game.id === "asteroides";
   const isCaida = game.id === "caida";
   const isBloqueBuster = game.id === "bloque-buster";
@@ -187,6 +190,12 @@ export default function GamePlayer({ game }: { game: Game }) {
           )}
         </div>
         <div className="hud-actions">
+          {isAsteroides && (
+            <SkinPicker
+              value={skin}
+              onChange={(next) => setGameSkin(game.id, next)}
+            />
+          )}
           <button className="btn yellow" onClick={togglePause}>
             {paused ? "REANUDAR" : "PAUSA"}
           </button>
@@ -204,7 +213,11 @@ export default function GamePlayer({ game }: { game: Game }) {
       <div className="crt">
         <div className="crt-screen">
           {isAsteroides ? (
-            <AsteroidsCanvas ref={canvasRef} callbacks={asteroidsCallbacks} />
+            <AsteroidsCanvas
+              ref={canvasRef}
+              callbacks={asteroidsCallbacks}
+              skin={skin}
+            />
           ) : isCaida ? (
             <CaidaCanvas ref={caidaCanvasRef} callbacks={tetrisCallbacks} />
           ) : isBloqueBuster ? (
