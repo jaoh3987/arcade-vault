@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useImperativeHandle, useRef } from "react";
+import type { SkinId } from "@/lib/skins";
 import {
   createAsteroidsEngine,
   type AsteroidsCallbacks,
@@ -18,9 +19,11 @@ const ASPECT_H = 3;
 export default function AsteroidsCanvas({
   ref,
   callbacks,
+  skin,
 }: {
   ref: React.Ref<AsteroidsCanvasHandle>;
   callbacks: AsteroidsCallbacks;
+  skin: SkinId;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -30,6 +33,13 @@ export default function AsteroidsCanvas({
   const callbacksRef = useRef(callbacks);
   useEffect(() => {
     callbacksRef.current = callbacks;
+  });
+  // Igual que callbacksRef: mantiene el valor fresco para usarlo como skin
+  // inicial dentro del efecto de montaje sin forzar a ese efecto a
+  // re-ejecutarse (el cambio de skin post-montaje va por su propio efecto).
+  const skinRef = useRef(skin);
+  useEffect(() => {
+    skinRef.current = skin;
   });
   useImperativeHandle(
     ref,
@@ -60,7 +70,11 @@ export default function AsteroidsCanvas({
         callbacksRef.current.onTripleShotChange(secondsLeft),
       onGameOver: (finalScore) => callbacksRef.current.onGameOver(finalScore),
     };
-    const engine = createAsteroidsEngine(canvas, stableCallbacks);
+    const engine = createAsteroidsEngine(
+      canvas,
+      stableCallbacks,
+      skinRef.current,
+    );
     engineRef.current = engine;
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0];
@@ -78,6 +92,11 @@ export default function AsteroidsCanvas({
       engineRef.current = null;
     };
   }, []);
+  // Efecto separado: repinta la paleta activa sin remontar el canvas ni
+  // reiniciar la partida en curso.
+  useEffect(() => {
+    engineRef.current?.setSkin(skin);
+  }, [skin]);
   return (
     <div ref={containerRef} style={{ position: "absolute", inset: 0 }}>
       <canvas

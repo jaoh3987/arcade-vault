@@ -75,13 +75,32 @@ Juego | Dónde vive el color | Categoría | Roles detectados).
    igual que `av_user-change`; el listener filtra por `gameId` al leer). `getServerSnapshot`
    devuelve `DEFAULT_SKIN` siempre (evita hydration mismatch — el valor persistido llega en el
    primer render de cliente vía el efecto `setSkin`, nunca remontando el canvas).
-2. **`components/skin-picker.tsx`** (nuevo, `"use client"`) — fila de 3 chips (uno por
-   `SKIN_IDS`), swatch de color + `SKIN_LABELS[id]`, `aria-pressed={id === value}`, `onClick`
-   dispara `onChange(id)`. Sin lógica de storage dentro — recibe `value`/`onChange` por props,
-   quien la monta (`GamePlayer`) es quien llama a `setGameSkin`.
-3. **CSS** en `app/globals.css` — bloque nuevo `.skin-picker` / `.skin-picker .swatch` /
-   `.swatch.clasico|.neon|.retro` / `.active`, inspirado en la geometría del bloque muerto
-   `.gp-themer` (línea ~3142) pero con sus propios nombres y colores.
+2. **`components/skin-picker.tsx`** (nuevo, `"use client"`) — selector compacto de una sola línea
+   ("SKIN" + valor actual), **no un `<select>` nativo**: Chromium en Windows ignora el
+   `background-color` que le des a `<option>` y siempre pinta el popup nativo en blanco, lo cual
+   es ilegible sobre esta app dark-only y no se arregla con `color-scheme: dark` (eso solo
+   soluciona scrollbars/otros controles, no el listbox de `<select>`). Implementa en cambio un
+   **listbox propio**, totalmente controlado por CSS:
+   - `<div className="skin-picker">` con `position: relative`, contiene un `<span>` de label
+     ("SKIN") y un `<button>` disparador (`aria-haspopup="listbox"`, `aria-expanded`) que al hacer
+     click hace toggle de un `useState<boolean>` local (`open`).
+   - Si `open`, renderiza `<ul role="listbox" className="skin-picker-menu">` posicionado
+     `absolute` justo debajo del botón (`top: calc(100% + 4px)`), con un `<li role="option"
+aria-selected>` por `SKIN_IDS`; el click en un `<li>` llama `onChange(id)` y cierra el menú.
+   - Cierra el menú con un listener de `pointerdown` en `document` (fuera del contenedor) y con
+     `Escape`, ambos en un único `useEffect` que solo se suscribe mientras `open === true`
+     (cleanup en el return).
+   - Sigue siendo puramente controlado (`value`/`onChange` por props) — sin lógica de storage
+     dentro; quien lo monta (`GamePlayer`) es quien llama a `setGameSkin`.
+3. **CSS** en `app/globals.css` — bloque nuevo `.skin-picker` (contenedor, `position: relative`),
+   `.skin-picker-label`, `.skin-picker-trigger` (el botón), `.skin-picker-caret`,
+   `.skin-picker-menu` (el `<ul>` absoluto, `z-index` alto, fondo `--bg-2`, `border`, `box-shadow`
+   para que flote sobre el canvas del juego) y `.skin-picker-option` (+ `:hover` con `--bg-3`, y
+   `.active`/`.neon.active`/`.retro.active` para resaltar la opción elegida). Inspirado en la
+   geometría del bloque muerto `.gp-themer` (línea ~3142) pero con sus propios nombres y colores.
+   Además, agrega (si no existe aún) `color-scheme: dark;` en el `:root` de `app/globals.css` —
+   la app es dark-only y sin esto el navegador puede renderizar otros controles nativos
+   (scrollbars, etc.) con el tema claro del SO.
 
 ## Fase 3 — Migrar cada juego (orden de dificultad creciente)
 
@@ -141,7 +160,39 @@ Para las 12 combinaciones (4 juegos × 3 skins), verifica y registra:
 Si algún skin falla una regla, ajusta la paleta en `skins.ts` antes de continuar — no lo reportes
 como pendiente si es corregible en el momento.
 
-## Fase 6 — Verificar y reportar
+## Fase 6 — Selector de skin
+
+Ocupamos de que tenga un SkinSelector funcional, que permita seleccionar el skin que se desea usar.
+Usa siempre el patrón de listbox propio descrito en la Fase 2 (nunca un `<select>` nativo) — ya
+validado manualmente en `asteroides` como la única forma de tener un menú legible y compacto sobre
+el fondo oscuro. Al terminar, verifica con el navegador (si hay herramientas disponibles) que: el
+botón abre/cierra el menú, click fuera y `Escape` lo cierran, elegir una opción repinta sin
+remontar el canvas, y el menú no queda recortado por ningún ancestro con `overflow: hidden`.
+
+### Convención de intensidad para el skin `neon`
+
+Cuando la auditoría de un juego (Fase 1) incluya partículas, estelas o disparos, dale a `neon` un
+resplandor perceptible además del cambio de color — un `neon` que solo cambia de paleta pero se ve
+tan "plano" como `clasico` no cumple la expectativa visual del usuario. Patrón (ver
+`components/games/asteroids/skins.ts` + `engine.ts` como referencia canónica):
+
+- Añade a la interfaz de paleta del juego dos campos numéricos: `glow` (px de `ctx.shadowBlur`) y,
+  si el juego tiene partículas/estelas, `trailLength` (multiplicador de qué tan larga se dibuja la
+  estela). `clasico` usa `glow: 0`/`trailLength: 1` (cero regresión visual); `retro` un valor bajo
+  (~4 / ~1.3, fósforo CRT sutil); `neon` un valor alto (~16–20 / ~2–2.6).
+- En cada método `draw()` que pinte con el color de un rol, setea `ctx.shadowColor` a ese mismo
+  color y `ctx.shadowBlur = palette.glow` (o `palette.glow * alpha` si el elemento ya se desvanece
+  por alpha, como una partícula) justo antes de `stroke()`/`fill()`, y resetea
+  `ctx.shadowBlur = 0` inmediatamente después — el canvas no aísla `shadowBlur` por llamada, así
+  que un valor que quede puesto se filtra al siguiente `fillRect`/`draw()` del frame. Por eso
+  `draw()` (la función de frame completo, no la de una entidad) debe empezar con
+  `ctx.shadowBlur = 0` antes de repintar el fondo, como red de seguridad.
+- Si el rol usa `trailLength`, multiplica por él el offset con el que se traza la línea de estela
+  (ej. `this.x - this.vx * 0.05 * palette.trailLength`), no el conteo ni la velocidad de las
+  partículas — cambiar cuántas se emiten sí sería tocar el "feel" del juego, cambiar cuánto rastro
+  visual dejan no.
+
+## Fase 7 — Verificar y reportar
 
 1. Ejecuta `npm run lint` y `npm run build`; deben quedar limpios.
 2. Ejecuta `npm run check:games` — debe seguir en verde (los skins no tocan el registro de
@@ -169,6 +220,9 @@ como pendiente si es corregible en el momento.
   closure), y `setSkin` nunca reinicia la partida.
 - **Nunca** cambies las dependencias del `useEffect` de montaje de los adapters (`[]` se mantiene)
   — el skin llega por un efecto separado, no remontando el canvas.
+- **Nunca** implementes `SkinPicker` con un `<select>` nativo — confirmado con el usuario que en
+  Windows/Chromium el popup ignora el fondo oscuro de `<option>` y queda ilegible; usa siempre el
+  listbox propio (botón + `<ul role="listbox">`) descrito en la Fase 2/6.
 - El skin `clasico` debe ser visualmente idéntico al estado actual de cada juego (refactor puro,
   sin cambio de look) — es la base de comparación para verificar que no rompiste nada.
 - Documenta con comentarios JSDoc cada `skins.ts` nuevo y cada `setSkin` (convención del repo,
@@ -176,8 +230,9 @@ como pendiente si es corregible en el momento.
 - No dejes ningún juego con menos de 3 skins funcionando al terminar la corrida completa.
 
 ## Actualizado de informacion
+
 Usa el archivo references\game-with-themes.md , en el coloquemos la referencia de cuales son los juegos que ya tienen Skin.
-Solo va ser uno  ala vez en la gente y solo va a ser los skins aplicandole al juego que yo diga.
+Solo va ser uno ala vez en la gente y solo va a ser los skins aplicandole al juego que yo diga.
 
 ## Resumen del comportamiento esperado
 
@@ -189,8 +244,9 @@ Fase 0 → lee lib/data.ts (4 juegos), lib/av-user.ts (patrón a replicar), game
 Fase 1 → audita los 4 engine.ts: caida ya tiene COLORS[1..8]; serpentina tiene 2 constantes +
          color inline de la serpiente; asteroids es 100% literales inline; bloque-buster no tiene
          color, dibuja desde spritesheet. Reporta la tabla antes de escribir código.
-Fase 2 → crea lib/skins.ts (patrón useSyncExternalStore de av-user.ts), components/skin-picker.tsx,
-         bloque CSS .skin-picker en globals.css.
+Fase 2 → crea lib/skins.ts (patrón useSyncExternalStore de av-user.ts), components/skin-picker.tsx
+         como listbox propio (botón + <ul role="listbox">, nunca <select> nativo), bloque CSS
+         .skin-picker en globals.css, color-scheme: dark en :root.
 Fase 3 → por juego: skins.ts con roles propios + Record<SkinId,...>, create<X>Engine gana 3er
          arg initialSkin + setSkin() en el handle, adapter gana prop skin + efecto setSkin sin
          tocar el useEffect([]) de montaje. bloque-buster usa tintado offscreen con
@@ -198,6 +254,8 @@ Fase 3 → por juego: skins.ts con roles propios + Record<SkinId,...>, create<X>
 Fase 4 → game-player.tsx: useGameSkin(game.id), skin={skin} en los 4 canvases, <SkinPicker/> en
          .hud-actions.
 Fase 5 → valida contraste de las 12 combinaciones; ajusta paletas que no cumplan 3:1/4.5:1.
-Fase 6 → npm run lint, npm run build, npm run check:games; prueba manual si hay navegador
+Fase 6 → valida el SkinSelector (abre/cierra, click fuera/Escape, no remonta el canvas) y aplica
+         glow/trailLength más intensos en neon si el juego tiene partículas o estelas.
+Fase 7 → npm run lint, npm run build, npm run check:games; prueba manual si hay navegador
          disponible; escribe references/skins-status.md; reporta tabla + archivos tocados.
 ```

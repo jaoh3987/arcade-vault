@@ -2,6 +2,10 @@
 
 /* ===== ARCADE VAULT — theme ===== */
 :root {
+  /* La app es dark-only: sin esto, Chromium/Windows renderiza los controles
+     nativos (el popup de <select>, scrollbars) con el tema claro del SO,
+     ignorando el color de fondo que le demos a <option>. */
+  color-scheme: dark;
   --bg: #0a0a0f;
   --bg-2: #0f0f18;
   --bg-3: #15151f;
@@ -3203,6 +3207,97 @@ a {
 .gp-themer .swatch.cabinet.active {
   color: var(--yellow);
   box-shadow: 0 0 8px rgba(245, 255, 0, 0.3);
+}
+
+/* Skin picker — selector compacto (listbox propio) de paleta visual por
+   juego. No usamos <select> nativo: Chromium en Windows ignora el fondo
+   oscuro de <option> en su popup y siempre lo pinta blanco. */
+.skin-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  transition: border-color 140ms;
+}
+.skin-picker-label {
+  font-family: var(--pixel);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+}
+.skin-picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: var(--pixel);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--ink-dim);
+  cursor: pointer;
+}
+.skin-picker-trigger:focus-visible {
+  outline: 1px solid currentColor;
+}
+.skin-picker-caret {
+  font-size: 7px;
+}
+.skin-picker-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  min-width: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+}
+.skin-picker-option {
+  padding: 6px 10px;
+  font-family: var(--pixel);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--ink-dim);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.skin-picker-option:hover {
+  background: var(--bg-3);
+  color: var(--ink);
+}
+.skin-picker-option.active {
+  color: var(--ink);
+}
+.skin-picker-option.neon.active {
+  color: var(--cyan);
+}
+.skin-picker-option.retro.active {
+  color: var(--yellow);
+}
+.skin-picker.clasico {
+  border-color: var(--line);
+}
+.skin-picker.neon {
+  border-color: var(--cyan);
+  box-shadow: 0 0 8px rgba(0, 245, 255, 0.3);
+}
+.skin-picker.neon .skin-picker-trigger {
+  color: var(--cyan);
+}
+.skin-picker.retro {
+  border-color: var(--yellow);
+  box-shadow: 0 0 8px rgba(245, 255, 0, 0.3);
+}
+.skin-picker.retro .skin-picker-trigger {
+  color: var(--yellow);
 }
 
 /* Mobile gamepad */

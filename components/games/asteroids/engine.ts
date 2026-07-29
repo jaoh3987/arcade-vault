@@ -7,6 +7,8 @@
  * overlays — solo la escena de juego. El estado (score, vidas, nivel, power-up,
  * fin de partida) se comunica a quien lo use vía `callbacks`.
  */
+import { DEFAULT_SKIN, type SkinId } from "@/lib/skins";
+import { getAsteroidsPalette, type AsteroidsPalette } from "./skins";
 /** Callbacks invocados cuando cambia el estado observable del juego. */
 export interface AsteroidsCallbacks {
   onScoreChange(score: number): void;
@@ -23,6 +25,8 @@ export interface AsteroidsHandle {
   restart(): void;
   /** Reescala el mundo en curso a una nueva resolución del canvas, manteniendo la partida. */
   resize(width: number, height: number): void;
+  /** Cambia la paleta de color activa. Nunca reinicia la partida en curso. */
+  setSkin(skin: SkinId): void;
   /** Cancela el loop y remueve los listeners. Llamar siempre al desmontar. */
   destroy(): void;
 }
@@ -88,12 +92,16 @@ function rescaleEntity(
 export function createAsteroidsEngine(
   canvas: HTMLCanvasElement,
   callbacks: AsteroidsCallbacks,
+  initialSkin: SkinId = DEFAULT_SKIN,
 ): AsteroidsHandle {
   const ctx = canvas.getContext("2d")!;
   let W = canvas.width;
   let H = canvas.height;
   let scale = W / BASE_W;
   let phys = computePhysics(scale);
+  // Paleta activa, viva en el closure junto al resto del estado de partida
+  // (nunca como global de módulo). `setSkin` solo reasigna esta referencia.
+  let palette: AsteroidsPalette = getAsteroidsPalette(initialSkin);
   // ── Input, aislado por instancia ──
   const keys: Record<string, boolean> = {};
   const justPressed: Record<string, boolean> = {};
@@ -136,10 +144,13 @@ export function createAsteroidsEngine(
       if (this.ttl <= 0) this.dead = true;
     }
     draw() {
-      ctx.fillStyle = "#fff";
+      ctx.shadowColor = palette.bullet;
+      ctx.shadowBlur = palette.glow;
+      ctx.fillStyle = palette.bullet;
       ctx.beginPath();
       ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
       ctx.fill();
+      ctx.shadowBlur = 0;
     }
   }
   class Asteroid {
@@ -188,7 +199,9 @@ export function createAsteroidsEngine(
       ctx.save();
       ctx.translate(this.x, this.y);
       ctx.rotate(this.rot);
-      ctx.strokeStyle = "#fff";
+      ctx.strokeStyle = palette.asteroid;
+      ctx.shadowColor = palette.asteroid;
+      ctx.shadowBlur = palette.glow;
       ctx.lineWidth = 1.5;
       ctx.lineJoin = "round";
       ctx.beginPath();
@@ -228,16 +241,21 @@ export function createAsteroidsEngine(
       ctx.save();
       ctx.translate(this.x, this.y);
       ctx.rotate(Math.PI / 4);
-      ctx.strokeStyle = "#0ff";
+      ctx.strokeStyle = palette.powerUp;
+      ctx.shadowColor = palette.powerUp;
+      ctx.shadowBlur = palette.glow;
       ctx.lineWidth = 2;
       const r = this.radius * pulse;
       ctx.strokeRect(-r, -r, r * 2, r * 2);
       ctx.restore();
-      ctx.fillStyle = "#0ff";
+      ctx.fillStyle = palette.powerUp;
+      ctx.shadowColor = palette.powerUp;
+      ctx.shadowBlur = palette.glow;
       ctx.font = `bold ${Math.round(12 * scale)}px monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("3x", this.x, this.y);
+      ctx.shadowBlur = 0;
     }
   }
   class Ship {
@@ -309,7 +327,9 @@ export function createAsteroidsEngine(
       ctx.translate(this.x, this.y);
       ctx.rotate(this.angle);
       ctx.scale(scale, scale);
-      ctx.strokeStyle = "#fff";
+      ctx.strokeStyle = palette.ship;
+      ctx.shadowColor = palette.ship;
+      ctx.shadowBlur = palette.glow;
       ctx.lineWidth = 1.5;
       ctx.lineJoin = "round";
       ctx.beginPath();
@@ -322,9 +342,11 @@ export function createAsteroidsEngine(
       if (this.thrusting && Math.random() > 0.35) {
         ctx.beginPath();
         ctx.moveTo(-8, -4);
-        ctx.lineTo(-8 - rand(6, 14), 0);
+        ctx.lineTo(-8 - rand(6, 14) * palette.trailLength, 0);
         ctx.lineTo(-8, 4);
-        ctx.strokeStyle = "rgba(255, 130, 0, 0.85)";
+        ctx.strokeStyle = palette.thruster;
+        ctx.shadowColor = palette.thruster;
+        ctx.shadowBlur = palette.glow;
         ctx.stroke();
       }
       ctx.restore();
@@ -356,12 +378,19 @@ export function createAsteroidsEngine(
     }
     draw() {
       const alpha = this.ttl / this.life;
-      ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+      const color = palette.particle(alpha);
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = palette.glow * alpha;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(this.x, this.y);
-      ctx.lineTo(this.x - this.vx * 0.05, this.y - this.vy * 0.05);
+      ctx.lineTo(
+        this.x - this.vx * 0.05 * palette.trailLength,
+        this.y - this.vy * 0.05 * palette.trailLength,
+      );
       ctx.stroke();
+      ctx.shadowBlur = 0;
     }
   }
   // ── Estado de partida ──
@@ -509,7 +538,8 @@ export function createAsteroidsEngine(
     if (asteroids.length === 0) nextLevel();
   }
   function draw() {
-    ctx.fillStyle = "#000";
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, W, H);
     particles.forEach((p) => p.draw());
     asteroids.forEach((a) => a.draw());
@@ -557,6 +587,11 @@ export function createAsteroidsEngine(
         rescaleEntity(a, ratio);
         a.verts = a.verts.map(([vx, vy]) => [vx * ratio, vy * ratio]);
       });
+    },
+    setSkin(skin: SkinId) {
+      // Solo reasigna la paleta activa en el closure — nunca toca partida,
+      // score, vidas ni nivel.
+      palette = getAsteroidsPalette(skin);
     },
     destroy() {
       if (rafId !== null) cancelAnimationFrame(rafId);
