@@ -60,13 +60,16 @@ export default function SerpentinaCanvas({
       }
       return { w: Math.max(1, Math.round(w)), h: Math.max(1, Math.round(h)) };
     };
+    // Backing store en píxeles físicos (tope DPR 2), tamaño CSS sin cambios:
+    // así el tablero y la rejilla se ven nítidos en pantallas de alta densidad.
     const layout = (availW: number, availH: number) => {
       const { w, h } = fitBoard(availW, availH);
-      canvas.width = w;
-      canvas.height = h;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
       canvas.style.width = `${w}px`;
       canvas.style.height = `${h}px`;
-      return { w, h };
+      return { w: canvas.width, h: canvas.height };
     };
     layout(container.clientWidth, container.clientHeight);
     const stableCallbacks: SnakeCallbacks = {
@@ -81,10 +84,13 @@ export default function SerpentinaCanvas({
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
-      const { w: nw, h: nh } = fitBoard(
+      const { w: cssW, h: cssH } = fitBoard(
         entry.contentRect.width,
         entry.contentRect.height,
       );
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nw = Math.round(cssW * dpr);
+      const nh = Math.round(cssH * dpr);
       if (nw === canvas.width && nh === canvas.height) return;
       layout(entry.contentRect.width, entry.contentRect.height);
       engine.resize(nw, nh);

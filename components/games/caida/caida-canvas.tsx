@@ -64,18 +64,21 @@ export default function CaidaCanvas({
       }
       return { w: Math.max(1, Math.round(w)), h: Math.max(1, Math.round(h)) };
     };
+    // Backing store en píxeles físicos (tope DPR 2), tamaño CSS sin cambios:
+    // así el tablero y el preview se ven nítidos en pantallas de alta densidad.
     const layout = (availW: number, availH: number) => {
       const { w, h } = fitBoard(availW, availH);
-      boardCanvas.width = w;
-      boardCanvas.height = h;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      boardCanvas.width = Math.round(w * dpr);
+      boardCanvas.height = Math.round(h * dpr);
       boardCanvas.style.width = `${w}px`;
       boardCanvas.style.height = `${h}px`;
       const nextSize = Math.max(1, Math.round(w * NEXT_RATIO));
-      nextCanvas.width = nextSize;
-      nextCanvas.height = nextSize;
+      nextCanvas.width = Math.round(nextSize * dpr);
+      nextCanvas.height = Math.round(nextSize * dpr);
       nextCanvas.style.width = `${nextSize}px`;
       nextCanvas.style.height = `${nextSize}px`;
-      return { w, h };
+      return { w: boardCanvas.width, h: boardCanvas.height };
     };
     layout(container.clientWidth, container.clientHeight);
     const stableCallbacks: TetrisCallbacks = {
@@ -93,10 +96,13 @@ export default function CaidaCanvas({
       // Comparar antes de escribir en canvas.width/height: asignarlos limpia el
       // bitmap incluso con el mismo valor, y el preview NEXT solo se redibuja
       // bajo demanda (a diferencia del tablero, que se repinta cada frame).
-      const { w: nw, h: nh } = fitBoard(
+      const { w: cssW, h: cssH } = fitBoard(
         entry.contentRect.width,
         entry.contentRect.height,
       );
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nw = Math.round(cssW * dpr);
+      const nh = Math.round(cssH * dpr);
       if (nw === boardCanvas.width && nh === boardCanvas.height) return;
       layout(entry.contentRect.width, entry.contentRect.height);
       engine.resize(nw, nh);

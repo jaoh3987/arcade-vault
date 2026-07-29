@@ -63,9 +63,17 @@ export default function AsteroidsCanvas({
       const h = Math.round((w * ASPECT_H) / ASPECT_W);
       return { w, h };
     }
+    // Backing store en píxeles físicos (tope DPR 2), tamaño CSS sin cambios:
+    // así el canvas se ve nítido en pantallas de alta densidad.
+    const layout = (cssW: number, cssH: number) => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.style.width = `${cssW}px`;
+      canvas.style.height = `${cssH}px`;
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+    };
     const { w, h } = sizeFromWidth(container.clientWidth);
-    canvas.width = w;
-    canvas.height = h;
+    layout(w, h);
     const stableCallbacks: AsteroidsCallbacks = {
       onScoreChange: (score) => callbacksRef.current.onScoreChange(score),
       onLivesChange: (lives) => callbacksRef.current.onLivesChange(lives),
@@ -83,10 +91,12 @@ export default function AsteroidsCanvas({
     const observer = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
-      const { w: nw, h: nh } = sizeFromWidth(entry.contentRect.width);
+      const { w: cssW, h: cssH } = sizeFromWidth(entry.contentRect.width);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const nw = Math.round(cssW * dpr);
+      const nh = Math.round(cssH * dpr);
       if (nw === canvas.width && nh === canvas.height) return;
-      canvas.width = nw;
-      canvas.height = nh;
+      layout(cssW, cssH);
       engine.resize(nw, nh);
     });
     observer.observe(container);
@@ -103,10 +113,7 @@ export default function AsteroidsCanvas({
   }, [skin]);
   return (
     <div ref={containerRef} style={{ position: "absolute", inset: 0 }}>
-      <canvas
-        ref={canvasRef}
-        style={{ width: "100%", height: "100%", display: "block" }}
-      />
+      <canvas ref={canvasRef} style={{ display: "block" }} />
     </div>
   );
 }
