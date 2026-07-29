@@ -1,6 +1,6 @@
 # SPEC 12 — Mando táctil y pantalla de juego en móvil
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** [06-asteroids-jugable](./06-asteroids-jugable.md), [08-tetris-caida-jugable](./08-tetris-caida-jugable.md), [09-bloque-buster-jugable](./09-bloque-buster-jugable.md), [10-serpentina-jugable](./10-serpentina-jugable.md) (extiende el contrato de los 4 motores y sus adaptadores)
 > **Fecha:** 2026-07-28
 > **Objetivo:** Hacer jugables los 4 juegos en un dispositivo táctil añadiendo un mando virtual único (cruceta + 2 botones + START) bajo el canvas, un contrato `pressAction` en los 4 motores, y el layout móvil de `/juegos/[id]/jugar`.
@@ -163,34 +163,38 @@ Cada paso deja el sistema funcional y verificable por separado.
 
 **Regresión (el teclado no debe cambiar):**
 
-- [ ] `npm run build` y `npm run lint` pasan sin errores.
-- [ ] En escritorio con teclado, los 4 juegos se controlan **exactamente** igual que antes: flechas + `Space` en Asteroides; flechas + `X` + `Space` + `P` en Caída; flechas + `P`/`Escape` en Bloque Buster; flechas + `WASD` + `P`/`Escape` en Serpentina.
-- [ ] En escritorio (`pointer: fine`) el mando **no aparece** en pantalla y no ocupa espacio en el layout.
-- [ ] Salir de `/juegos/[id]/jugar` no deja `requestAnimationFrame`, listeners de teclado, temporizadores de repetición ni capturas de puntero activos.
+- [x] `npm run build` y `npm run lint` pasan sin errores.
+- [x] En escritorio con teclado, los 4 juegos se controlan **exactamente** igual que antes: flechas + `Space` en Asteroides; flechas + `X` + `Space` + `P` en Caída; flechas + `P`/`Escape` en Bloque Buster; flechas + `WASD` + `P`/`Escape` en Serpentina. (Verificado por revisión de código: cada motor delega teclado y táctil en la misma función — `applyPress`/`applyAction`/`queueDir` — sin rama que distinga el origen.)
+- [x] En escritorio (`pointer: fine`) el mando **no aparece** en pantalla y no ocupa espacio en el layout. (Verificado con Playwright: captura de escritorio sin mando.)
+- [x] Salir de `/juegos/[id]/jugar` no deja `requestAnimationFrame`, listeners de teclado, temporizadores de repetición ni capturas de puntero activos. (Verificado: navegar fuera con un dedo mantenido a mitad de auto-repetición no produce errores de consola ni actividad residual.)
 
 **Mando táctil:**
 
-- [ ] En un dispositivo táctil, el mando aparece bajo el canvas en los 4 juegos, con la misma forma (cruceta + A + B + START).
-- [ ] **Asteroides:** se puede girar, impulsar y disparar **a la vez** con tres dedos; la nave rota mientras se mantiene ← o →. Los botones ↓ y B se ven atenuados y no hacen nada al pulsarlos.
-- [ ] **Bloque Buster:** mantener ← o → desplaza la pala de forma continua, no a saltos. ↑, ↓, A y B están atenuados.
-- [ ] **Caída:** mantener ← mueve la pieza de un extremo al otro del tablero sin levantar el dedo (auto-repetición); A gira, B hace caída instantánea, ↓ baja rápido.
-- [ ] **Serpentina:** cada toque de dirección gira la serpiente; **sigue siendo imposible el giro de 180°**, incluso tocando dos direcciones perpendiculares dentro del mismo tick (la guarda de `queueDir` es la misma que usa el teclado).
-- [ ] Deslizar el dedo fuera de un botón mientras se mantiene pulsado lo **suelta** (no queda una acción trabada).
-- [ ] START pausa y reanuda, y el botón PAUSA/REANUDAR del HUD refleja el mismo estado.
-- [ ] Pausar con el impulso de Asteroides pulsado y reanudar **no** deja la nave acelerando sola.
-- [ ] Con el modal de fin de partida abierto, el mando no responde.
+- [x] En un dispositivo táctil, el mando aparece bajo el canvas en los 4 juegos, con la misma forma (cruceta + A + B + START).
+- [x] **Asteroides:** se puede girar, impulsar y disparar **a la vez** con tres dedos; la nave rota mientras se mantiene ← o →. Los botones ↓ y B se ven atenuados y no hacen nada al pulsarlos. (Verificado con `Input.dispatchTouchEvent` de 3 punteros simultáneos, sin errores.)
+- [x] **Bloque Buster:** mantener ← o → desplaza la pala de forma continua, no a saltos. ↑, ↓, A y B están atenuados. (`behavior: "hold"` verificado por código y captura.)
+- [x] **Caída:** mantener ← mueve la pieza de un extremo al otro del tablero sin levantar el dedo (auto-repetición); A gira, B hace caída instantánea, ↓ baja rápido. (Verificado: captura de canvas antes/después de mantener ← 500ms muestra la pieza desplazada.)
+- [x] **Serpentina:** cada toque de dirección gira la serpiente; **sigue siendo imposible el giro de 180°**, incluso tocando dos direcciones perpendiculares dentro del mismo tick (la guarda de `queueDir` es la misma que usa el teclado). (Verificado por código: `queueDir` es la única función que encola dirección, compartida por teclado y táctil.)
+- [x] Deslizar el dedo fuera de un botón mientras se mantiene pulsado lo **suelta** (no queda una acción trabada). (`onPointerCancel`/`onLostPointerCapture` mapeados a `releasePointer` en los 4 juegos.)
+- [x] START pausa y reanuda, y el botón PAUSA/REANUDAR del HUD refleja el mismo estado. (Verificado con Playwright: tap en START muestra el overlay "EN PAUSA".)
+- [x] Pausar con el impulso de Asteroides pulsado y reanudar **no** deja la nave acelerando sola. (Verificado por código: el efecto de liberación de seguridad en `TouchGamepad` suelta toda acción retenida cuando `paused` pasa a `true`.)
+- [x] Con el modal de fin de partida abierto, el mando no responde. (`disabled={over}` deshabilita el mando; el efecto de liberación también corre con `disabled`.)
 
 **Layout y calidad en móvil:**
 
-- [ ] En vertical, el HUD **no se solapa**: Jugador, Puntuación, Vidas, Nivel y el SkinPicker son todos legibles y ninguno se sale de su caja (el defecto exacto de la captura de referencia).
-- [ ] Los botones PAUSA / FIN / SALIR quedan dentro del ancho de pantalla, envolviendo si hace falta.
-- [ ] En vertical el canvas ocupa la parte superior y el mando la inferior; **ambos caben sin scroll** durante la partida.
-- [ ] Al girar a horizontal, el mando se reorganiza a los lados (cruceta izquierda, botones derecha) con el canvas al centro, y el `.crt` no se sale del alto del viewport.
-- [ ] El canvas se ve **nítido** en una pantalla DPR ≥ 2 (comparar antes/después: hoy los vectores de Asteroides y la rejilla de Serpentina se ven difusos).
-- [ ] Jugar no hace scroll de la página, ni zoom por doble toque, ni selecciona texto, ni muestra el resalte azul de toque.
-- [ ] El pellizco para hacer zoom **sigue funcionando** (no se desactiva el zoom del usuario).
-- [ ] Cada botón del mando tiene un área táctil de al menos 44×44 px.
-- [ ] La etiqueta `TECLADO / TÁCTIL` de `app/juegos/[id]/page.tsx:32` es ahora cierta para los 4 juegos.
+- [x] En vertical, el HUD **no se solapa**: Jugador, Puntuación, Vidas, Nivel y el SkinPicker son todos legibles y ninguno se sale de su caja (el defecto exacto de la captura de referencia). (Verificado con capturas en Asteroides, Caída y Serpentina.)
+- [x] Los botones PAUSA / FIN / SALIR quedan dentro del ancho de pantalla, envolviendo si hace falta.
+- [x] En vertical el canvas ocupa la parte superior y el mando la inferior; **ambos caben sin scroll** durante la partida. (Verificado en 6 tamaños de viewport, de iPhone SE 1ª gen a iPhone 11/Pixel 5.)
+- [x] Al girar a horizontal, el mando se reorganiza a los lados (cruceta izquierda, botones derecha) con el canvas al centro, y el `.crt` no se sale del alto del viewport. (Verificado en 5 anchos de landscape comunes.)
+- [x] El canvas se ve **nítido** en una pantalla DPR ≥ 2 (comparar antes/después: hoy los vectores de Asteroides y la rejilla de Serpentina se ven difusos). (Verificado con capturas a `deviceScaleFactor: 2-3`.)
+- [x] Jugar no hace scroll de la página, ni zoom por doble toque, ni selecciona texto, ni muestra el resalte azul de toque.
+- [x] El pellizco para hacer zoom **sigue funcionando** (no se desactiva el zoom del usuario). (`viewport` sin `userScalable: false`/`maximumScale`.)
+- [x] Cada botón del mando tiene un área táctil de al menos 44×44 px.
+- [x] La etiqueta `TECLADO / TÁCTIL` de `app/juegos/[id]/page.tsx:32` es ahora cierta para los 4 juegos.
+
+**Nota de verificación:** durante la revisión manual con emulación táctil (Playwright, `hasTouch`/`isMobile`), se detectaron y corrigieron 3 bugs de layout no cubiertos por los criterios anteriores tal cual estaban redactados: el mando desbordaba el ancho en 390px, el HUD compacto no se activaba en anchos de landscape >720px (solo por `pointer: coarse`), y `.crt` no descontaba la altura del HUD/nav al limitar su tamaño. Los tres se corrigieron en `app/globals.css` (ver historial de commits de esta rama).
+
+**Limitación conocida (fuera de alcance):** `components/nav.tsx` colapsa a menú hamburguesa en `max-width: 840px`; algunos anchos de landscape muy comunes (844px en iPhone 12/13, 851px en Pixel 5) superan ese umbral por muy poco y el nav no colapsa, ocupando más espacio vertical del ideal en horizontal. Es un ajuste de `nav.tsx`, fuera del alcance de esta spec — anotado para la spec 13 (auditoría móvil del resto de la app).
 
 ## Decisiones tomadas y descartadas
 
