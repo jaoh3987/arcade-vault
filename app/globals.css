@@ -874,6 +874,9 @@ a {
   margin: 48px auto;
   padding: 0 32px;
 }
+.av-detail > * {
+  min-width: 0;
+}
 @media (max-width: 900px) {
   .av-detail {
     grid-template-columns: 1fr;
@@ -926,6 +929,7 @@ a {
 .stat-strip > div {
   padding: 14px;
   background: var(--bg-2);
+  min-width: 0;
 }
 .stat-strip .l {
   font-family: var(--mono);
@@ -933,6 +937,9 @@ a {
   color: var(--ink-faint);
   text-transform: uppercase;
   letter-spacing: 0.12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .stat-strip .v {
   font-family: var(--pixel);
@@ -940,6 +947,9 @@ a {
   color: var(--cyan);
   margin-top: 6px;
   text-shadow: 0 0 6px rgba(0, 245, 255, 0.5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .detail-actions {
   display: flex;
@@ -1704,13 +1714,28 @@ a {
   }
   .games-table .th,
   .games-table .tr {
-    grid-template-columns: 1fr 90px 100px;
+    grid-template-columns: 1fr 74px 64px;
     font-size: 12px;
     padding: 10px 12px;
+    gap: 6px;
   }
   .games-table .th .th-cat,
   .games-table .tr .ct {
     display: none;
+  }
+  .games-table .th > div,
+  .games-table .tr > div {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .games-table .th button {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .av-grid {
     padding: 0 16px;
@@ -2310,6 +2335,10 @@ a {
   grid-template-columns: 1fr 1.2fr;
   gap: 40px;
   align-items: start;
+}
+.contact-intro,
+.contact-form {
+  min-width: 0;
 }
 @media (max-width: 900px) {
   .contact-grid {
@@ -3401,6 +3430,7 @@ a {
   background: var(--bg-2);
   border: 1px solid var(--line);
   padding: 0;
+  min-width: 0;
 }
 .ac-head {
   display: flex;
@@ -3410,6 +3440,7 @@ a {
   padding: 12px 14px;
   border-bottom: 1px solid var(--line);
   min-width: 0;
+  flex-wrap: wrap;
 }
 .ac-title {
   font-size: 10px;
@@ -3463,6 +3494,8 @@ a {
   letter-spacing: 0.14em;
   color: var(--ink-dim);
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .lb-link:hover {
   color: var(--magenta);
@@ -3474,6 +3507,7 @@ a {
   padding: 6px 0;
   max-height: 360px;
   overflow: hidden;
+  min-width: 0;
 }
 .tick-row {
   display: grid;
@@ -3485,7 +3519,14 @@ a {
   font-family: var(--mono);
   font-size: 13px;
   opacity: 0;
+  min-width: 0;
   animation: tickin 360ms ease-out forwards;
+}
+.tick-row > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 @keyframes tickin {
   from {
@@ -3536,7 +3577,7 @@ a {
 }
 .top-row {
   display: grid;
-  grid-template-columns: 36px 1fr auto auto;
+  grid-template-columns: 36px 1fr auto;
   gap: 10px;
   align-items: center;
   padding: 8px 0;
@@ -3552,6 +3593,10 @@ a {
   font-size: 11px;
   letter-spacing: 0.06em;
   color: var(--ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tp-s {
   font-family: var(--pixel);
@@ -3611,6 +3656,7 @@ a {
   grid-template-columns: 1fr 1fr;
   gap: 24px;
   align-items: stretch;
+  min-width: 0;
 }
 @media (max-width: 900px) {
   .pricing-grid {
@@ -3628,6 +3674,7 @@ a {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 .price-card::before {
   content: "";
@@ -3720,12 +3767,21 @@ a {
     inset 0 0 8px rgba(255, 0, 110, 0.2);
   z-index: 3;
 }
+@media (max-width: 480px) {
+  .pc-stamp {
+    top: -10px;
+    right: 6px;
+    padding: 6px 10px;
+    font-size: 10px;
+  }
+}
 
 .pricing-faq {
   display: flex;
   flex-direction: column;
   gap: 14px;
   justify-content: center;
+  min-width: 0;
 }
 .faq-item {
   padding: 18px 20px;
