@@ -1,5 +1,9 @@
-import type { Metadata } from "next";
-import { Press_Start_2P, Courier_Prime, JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import {
+  Press_Start_2P,
+  Courier_Prime,
+  JetBrains_Mono,
+} from "next/font/google";
 import Nav from "@/components/nav";
 import "./globals.css";
 const pressStart2P = Press_Start_2P({
@@ -19,6 +23,14 @@ const jetBrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Arcade Vault",
   description: "Juega online y compite por el puntaje más alto.",
+};
+// Sin userScalable: false ni maximumScale — desactivar el zoom sería una
+// regresión de accesibilidad; el doble toque ya lo resuelve `touch-action:
+// manipulation` en app/globals.css.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 export default function RootLayout({
   children,
