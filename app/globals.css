@@ -3802,8 +3802,8 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  padding: 10px 6px;
+  gap: 8px;
+  padding: 8px 6px;
   touch-action: none;
 }
 .pad-dir {
@@ -3812,9 +3812,9 @@ a {
     ". up ."
     "left . right"
     ". down .";
-  grid-template-columns: repeat(3, 48px);
-  grid-template-rows: repeat(3, 48px);
-  gap: 4px;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(3, 44px);
+  gap: 3px;
   flex-shrink: 0;
 }
 .pad-btn {
@@ -3845,16 +3845,20 @@ a {
 }
 .pad-actions {
   display: flex;
-  gap: 12px;
+  gap: 6px;
   flex-shrink: 0;
 }
 .pad-action-btn {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 6px;
+  border-radius: 14px;
   border-color: var(--magenta);
   color: var(--magenta);
   background: rgba(255, 0, 110, 0.08);
+  font-size: 7px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 .pad-action-btn:active {
   background: rgba(255, 0, 110, 0.25);
@@ -3864,13 +3868,13 @@ a {
   -webkit-tap-highlight-color: transparent;
   min-width: 44px;
   min-height: 44px;
-  padding: 8px 14px;
+  padding: 4px 8px;
   border: 1px solid var(--yellow);
   background: rgba(245, 255, 0, 0.08);
   color: var(--yellow);
   font-family: var(--pixel);
-  font-size: 9px;
-  letter-spacing: 0.14em;
+  font-size: 8px;
+  letter-spacing: 0.1em;
   cursor: pointer;
   touch-action: none;
   flex-shrink: 0;
@@ -3910,7 +3914,10 @@ a {
   }
   .crt {
     grid-area: crt;
-    max-height: 100svh;
+    /* 220px ≈ nav + HUD compacto por encima de esta grid; sin restarlo,
+       `max-height: 100svh` ignora ese espacio y el marco se sale del alto
+       del viewport. */
+    max-height: calc(100svh - 226px);
   }
   .touch-gamepad {
     display: contents;
@@ -3932,26 +3939,62 @@ a {
   }
 }
 
-/* Layout móvil: HUD sin solapes y marco CRT reducido. */
-@media (max-width: 720px) {
+/* Layout móvil: HUD sin solapes y marco CRT reducido.
+   También se activa por `pointer: coarse` (no solo por ancho): un teléfono en
+   horizontal reporta un viewport ancho (p.ej. 844px) que no cae bajo 720px,
+   pero sigue siendo un dispositivo táctil que necesita el HUD compacto. */
+@media (max-width: 720px), (pointer: coarse) {
+  .av-player {
+    margin: 12px auto;
+  }
   .crt {
-    padding: 10px;
+    padding: 8px;
     border-radius: 14px;
     box-shadow:
       0 0 0 4px #1b1b22,
       0 0 0 5px #2a2a35,
       0 20px 60px -20px rgba(0, 245, 255, 0.35);
   }
+  .crt-bottom {
+    margin-top: 8px;
+  }
   .player-hud {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 6px;
+    padding: 8px 10px;
   }
   .hud-stat .v {
     font-size: 13px;
   }
   .hud-actions {
     flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+/* Viewports táctiles bajos (móvil en retrato con poca altura, p.ej. 375x667):
+   el canvas cede tamaño para que el mando siga siendo visible sin necesidad de
+   scroll durante la partida. Se limita por altura (no por ancho) y el ancho se
+   deriva del aspect-ratio 4:3 existente, nunca al revés. */
+@media (pointer: coarse) and (orientation: portrait) {
+  .player-stage {
+    align-items: center;
+    gap: 10px;
+  }
+  .crt {
+    width: fit-content;
+    max-width: 100%;
+  }
+  .crt-screen {
+    width: auto;
+    /* 542px ≈ nav + HUD + mando + márgenes reservados por encima y por debajo
+       del canvas en este layout; por debajo de esa altura de viewport, el
+       canvas cede tamaño en vez de forzar scroll para ver el mando. */
+    height: min(calc(100svh - 542px), calc((100vw - 68px) * 3 / 4));
+  }
+  .touch-gamepad {
+    padding: 6px 4px;
   }
 }
 
