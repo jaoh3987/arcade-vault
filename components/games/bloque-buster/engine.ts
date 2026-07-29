@@ -13,6 +13,7 @@
  * tamaño renderizado del canvas, así el balance del juego nunca cambia con un
  * resize.
  */
+import type { GameAction } from "@/components/games/gamepad/actions";
 /** Callbacks invocados cuando cambia el estado observable del juego. */
 export interface ArkanoidCallbacks {
   onScoreChange(score: number): void;
@@ -30,6 +31,8 @@ export interface ArkanoidHandle {
   restart(): void;
   /** Reescala el dibujado a una nueva resolución del canvas, manteniendo la partida. */
   resize(width: number, height: number): void;
+  /** Aplica una acción del mando táctil, equivalente a una tecla del juego. */
+  pressAction(action: GameAction, pressed: boolean): void;
   /** Cancela el loop, remueve listeners y detiene una carga de imagen pendiente. */
   destroy(): void;
 }
@@ -260,9 +263,13 @@ export function createArkanoidEngine(
   }
   // ── Input, aislado por instancia ──
   const keys: Record<string, boolean> = { ArrowLeft: false, ArrowRight: false };
+  /** Único camino de entrada para teclado y táctil: aplica una pulsación por tecla. */
+  function applyPress(key: string, isPressed: boolean) {
+    if (key in keys) keys[key] = isPressed;
+  }
   function onKeyDown(e: KeyboardEvent) {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") e.preventDefault();
-    if (e.key in keys) keys[e.key] = true;
+    applyPress(e.key, true);
     if (
       (e.key === "p" || e.key === "P" || e.key === "Escape") &&
       state === "playing"
@@ -271,10 +278,19 @@ export function createArkanoidEngine(
     }
   }
   function onKeyUp(e: KeyboardEvent) {
-    if (e.key in keys) keys[e.key] = false;
+    applyPress(e.key, false);
   }
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
+  // Mapa acción táctil → tecla, para reusar `applyPress` desde el mando.
+  const ACTION_TO_KEY: Record<GameAction, string | null> = {
+    left: "ArrowLeft",
+    right: "ArrowRight",
+    up: null,
+    down: null,
+    a: null,
+    b: null,
+  };
   // ── Estado de partida (espacio lógico 800x600, igual que el original) ──
   const paddle = { x: 0, y: 560, w: 81, h: 14 };
   const ball = { x: 0, y: 0, w: 16, h: 16, vx: BASE_BALL_VX, vy: BASE_BALL_VY };
@@ -480,6 +496,10 @@ export function createArkanoidEngine(
     },
     resize(newW: number) {
       scale = newW / BASE_W;
+    },
+    pressAction(action: GameAction, isPressed: boolean) {
+      const key = ACTION_TO_KEY[action];
+      if (key) applyPress(key, isPressed);
     },
     destroy() {
       destroyed = true;

@@ -9,6 +9,7 @@
  */
 import { DEFAULT_SKIN, type SkinId } from "@/lib/skins";
 import { getAsteroidsPalette, type AsteroidsPalette } from "./skins";
+import type { GameAction } from "@/components/games/gamepad/actions";
 /** Callbacks invocados cuando cambia el estado observable del juego. */
 export interface AsteroidsCallbacks {
   onScoreChange(score: number): void;
@@ -27,6 +28,8 @@ export interface AsteroidsHandle {
   resize(width: number, height: number): void;
   /** Cambia la paleta de color activa. Nunca reinicia la partida en curso. */
   setSkin(skin: SkinId): void;
+  /** Aplica una acción del mando táctil, equivalente a una tecla del juego. */
+  pressAction(action: GameAction, pressed: boolean): void;
   /** Cancela el loop y remueve los listeners. Llamar siempre al desmontar. */
   destroy(): void;
 }
@@ -106,16 +109,29 @@ export function createAsteroidsEngine(
   const keys: Record<string, boolean> = {};
   const justPressed: Record<string, boolean> = {};
   const GAME_KEYS = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "Space"]);
+  /** Único camino de entrada para teclado y táctil: aplica una pulsación por código de tecla. */
+  function applyPress(code: string, isPressed: boolean) {
+    if (!keys[code] && isPressed) justPressed[code] = true;
+    keys[code] = isPressed;
+  }
   function onKeyDown(e: KeyboardEvent) {
     if (GAME_KEYS.has(e.code)) e.preventDefault(); // evita que la página scrollee mientras se juega
-    if (!keys[e.code]) justPressed[e.code] = true;
-    keys[e.code] = true;
+    applyPress(e.code, true);
   }
   function onKeyUp(e: KeyboardEvent) {
-    keys[e.code] = false;
+    applyPress(e.code, false);
   }
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
+  // Mapa acción táctil → código de tecla, para reusar `applyPress` desde el mando.
+  const ACTION_TO_CODE: Record<GameAction, string | null> = {
+    left: "ArrowLeft",
+    right: "ArrowRight",
+    up: "ArrowUp",
+    down: null,
+    a: "Space",
+    b: null,
+  };
   function pressed(code: string) {
     const val = justPressed[code];
     justPressed[code] = false;
@@ -592,6 +608,10 @@ export function createAsteroidsEngine(
       // Solo reasigna la paleta activa en el closure — nunca toca partida,
       // score, vidas ni nivel.
       palette = getAsteroidsPalette(skin);
+    },
+    pressAction(action: GameAction, isPressed: boolean) {
+      const code = ACTION_TO_CODE[action];
+      if (code) applyPress(code, isPressed);
     },
     destroy() {
       if (rafId !== null) cancelAnimationFrame(rafId);
