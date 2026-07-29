@@ -324,6 +324,9 @@ a {
   .av-nav .coin-counter {
     display: none;
   }
+  .av-nav .auth-btn {
+    display: none;
+  }
   .av-nav .hamburger {
     display: inline-flex;
   }
@@ -1683,9 +1686,21 @@ a {
 @media (max-width: 720px) {
   .hall-table .th,
   .hall-table .tr {
-    grid-template-columns: 50px 1fr 90px 90px;
+    grid-template-columns: 34px 1fr 56px 76px;
     font-size: 12px;
     padding: 10px 12px;
+    gap: 6px;
+  }
+  .hall-table .th {
+    font-size: 8px;
+    letter-spacing: 0.06em;
+  }
+  .hall-table .th > div,
+  .hall-table .tr > div {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .games-table .th,
   .games-table .tr {
@@ -3970,6 +3985,25 @@ a {
   .hud-actions {
     flex-wrap: wrap;
     gap: 8px;
+  }
+  .modal {
+    padding: 24px 18px;
+  }
+  .modal .input-row {
+    flex-direction: column;
+  }
+  .modal .input-row input {
+    width: 100%;
+  }
+  .modal .input-row .btn {
+    width: 100%;
+    white-space: normal;
+  }
+  .modal .actions {
+    flex-direction: column;
+  }
+  .modal .actions .btn {
+    width: 100%;
   }
 }
 
