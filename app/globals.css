@@ -3790,3 +3790,178 @@ a {
     transform: rotate(360deg);
   }
 }
+
+/* ===== mando táctil (spec 12) ===== */
+.player-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  user-select: none;
+}
+.touch-gamepad {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 10px 6px;
+  touch-action: none;
+}
+.pad-dir {
+  display: grid;
+  grid-template-areas:
+    ". up ."
+    "left . right"
+    ". down .";
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(3, 48px);
+  gap: 4px;
+  flex-shrink: 0;
+}
+.pad-btn {
+  -webkit-tap-highlight-color: transparent;
+  border: 1px solid var(--cyan);
+  background: rgba(0, 245, 255, 0.08);
+  color: var(--cyan);
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--pixel);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  touch-action: none;
+  transition:
+    background 120ms ease,
+    box-shadow 120ms ease;
+}
+.pad-btn:active {
+  background: rgba(0, 245, 255, 0.25);
+  box-shadow: 0 0 12px rgba(0, 245, 255, 0.5);
+}
+.pad-dir-btn {
+  border-radius: 8px;
+}
+.pad-actions {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.pad-action-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border-color: var(--magenta);
+  color: var(--magenta);
+  background: rgba(255, 0, 110, 0.08);
+}
+.pad-action-btn:active {
+  background: rgba(255, 0, 110, 0.25);
+  box-shadow: 0 0 12px rgba(255, 0, 110, 0.5);
+}
+.pad-start {
+  -webkit-tap-highlight-color: transparent;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--yellow);
+  background: rgba(245, 255, 0, 0.08);
+  color: var(--yellow);
+  font-family: var(--pixel);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  touch-action: none;
+  flex-shrink: 0;
+}
+.pad-start:active {
+  background: rgba(245, 255, 0, 0.25);
+  box-shadow: 0 0 12px rgba(245, 255, 0, 0.5);
+}
+.pad-btn[aria-disabled="true"],
+.pad-start[aria-disabled="true"] {
+  opacity: 0.28;
+  box-shadow: none;
+}
+.touch-gamepad[aria-hidden="true"] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* El mando solo existe en punteros gruesos (dedo); en ratón/trackpad no ocupa espacio. */
+@media (pointer: fine) {
+  .touch-gamepad {
+    display: none;
+  }
+}
+
+/* Patrón de emulador: cruceta a la izquierda, canvas al centro, botones a la derecha. */
+@media (pointer: coarse) and (orientation: landscape) {
+  .player-stage {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "dir crt start"
+      "dir crt actions";
+    align-items: center;
+    gap: 10px;
+  }
+  .crt {
+    grid-area: crt;
+    max-height: 100svh;
+  }
+  .touch-gamepad {
+    display: contents;
+  }
+  .pad-dir {
+    grid-area: dir;
+    justify-self: start;
+  }
+  .pad-start {
+    grid-area: start;
+    justify-self: center;
+    align-self: end;
+  }
+  .pad-actions {
+    grid-area: actions;
+    justify-self: end;
+    align-self: start;
+    flex-direction: column;
+  }
+}
+
+/* Layout móvil: HUD sin solapes y marco CRT reducido. */
+@media (max-width: 720px) {
+  .crt {
+    padding: 10px;
+    border-radius: 14px;
+    box-shadow:
+      0 0 0 4px #1b1b22,
+      0 0 0 5px #2a2a35,
+      0 20px 60px -20px rgba(0, 245, 255, 0.35);
+  }
+  .player-hud {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .hud-stat .v {
+    font-size: 13px;
+  }
+  .hud-actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* Higiene táctil: sin scroll de página, sin zoom por doble toque, sin resalte azul. */
+.av-player {
+  touch-action: manipulation;
+}
+.crt-screen {
+  touch-action: none;
+}
+.btn {
+  -webkit-tap-highlight-color: transparent;
+}
