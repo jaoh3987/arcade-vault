@@ -121,7 +121,12 @@ export default function TouchGamepad({
     pointerActions.current.delete(e.pointerId);
     endPress(action);
   }
-  function renderDirButton(action: GameAction, label: string, area: string) {
+  function renderDirButton(
+    action: GameAction,
+    label: string,
+    area: string,
+    icon: string,
+  ) {
     const spec = map[action];
     return (
       <button
@@ -135,7 +140,9 @@ export default function TouchGamepad({
         onPointerUp={releasePointer}
         onPointerCancel={releasePointer}
         onLostPointerCapture={releasePointer}
-      />
+      >
+        <span aria-hidden="true">{icon}</span>
+      </button>
     );
   }
   function renderActionButton(action: GameAction, fallbackLabel: string) {
@@ -158,12 +165,6 @@ export default function TouchGamepad({
   }
   return (
     <div className="touch-gamepad" aria-hidden={disabled}>
-      <div className="pad-dir">
-        {renderDirButton("up", "Arriba", "up")}
-        {renderDirButton("left", "Izquierda", "left")}
-        {renderDirButton("right", "Derecha", "right")}
-        {renderDirButton("down", "Abajo", "down")}
-      </div>
       <button
         type="button"
         className="pad-start"
@@ -172,9 +173,17 @@ export default function TouchGamepad({
       >
         START
       </button>
-      <div className="pad-actions">
-        {renderActionButton("b", "B")}
-        {renderActionButton("a", "A")}
+      <div className="pad-row">
+        <div className="pad-dir">
+          {renderDirButton("up", "Arriba", "up", "▲")}
+          {renderDirButton("left", "Izquierda", "left", "◀")}
+          {renderDirButton("right", "Derecha", "right", "▶")}
+          {renderDirButton("down", "Abajo", "down", "▼")}
+        </div>
+        <div className="pad-actions">
+          {renderActionButton("b", "B")}
+          {renderActionButton("a", "A")}
+        </div>
       </div>
     </div>
   );

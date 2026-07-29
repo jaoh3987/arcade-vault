@@ -3871,11 +3871,18 @@ a {
 }
 .touch-gamepad {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 6px;
+  touch-action: none;
+}
+.pad-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 6px;
-  touch-action: none;
+  width: 100%;
 }
 .pad-dir {
   display: grid;
@@ -3913,6 +3920,8 @@ a {
 }
 .pad-dir-btn {
   border-radius: 8px;
+  font-size: 16px;
+  line-height: 1;
 }
 .pad-actions {
   display: flex;
@@ -3991,6 +4000,9 @@ a {
     max-height: calc(100svh - 226px);
   }
   .touch-gamepad {
+    display: contents;
+  }
+  .pad-row {
     display: contents;
   }
   .pad-dir {
