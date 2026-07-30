@@ -1,6 +1,6 @@
 # SPEC 13 — Skin "Gamepad MK-II" para el mando táctil
 
-> **Estado:** Borrador
+> **Estado:** Aprobada
 > **Depende de:** [12-controles-tactiles-movil](./12-controles-tactiles-movil.md)
 > **Fecha:** 2026-07-29
 > **Objetivo:** Reemplazar el aspecto plano del mando táctil de la spec 12 por la carcasa neón "Gamepad MK-II" de `references/gamepad-assets/`, portando el CSS `.gp-*` hoy muerto en `app/globals.css` a los selectores vivos `.pad-*`, sin alterar ningún comportamiento del mando.

@@ -121,11 +121,18 @@ export default function TouchGamepad({
     pointerActions.current.delete(e.pointerId);
     endPress(action);
   }
+  function dirArrow(d: string) {
+    return (
+      <svg className="pad-dir-arrow" viewBox="0 0 24 24" aria-hidden="true">
+        <path d={d} fill="currentColor" />
+      </svg>
+    );
+  }
   function renderDirButton(
     action: GameAction,
     label: string,
     area: string,
-    icon: string,
+    icon: React.ReactNode,
   ) {
     const spec = map[action];
     return (
@@ -141,26 +148,33 @@ export default function TouchGamepad({
         onPointerCancel={releasePointer}
         onLostPointerCapture={releasePointer}
       >
-        <span aria-hidden="true">{icon}</span>
+        {icon}
       </button>
     );
   }
-  function renderActionButton(action: GameAction, fallbackLabel: string) {
+  function renderActionButton(action: GameAction, letter: "A" | "B") {
     const spec = map[action];
     return (
-      <button
-        type="button"
-        key={action}
-        aria-label={spec.label ?? fallbackLabel}
-        aria-disabled={spec.behavior === "off"}
-        className="pad-btn pad-action-btn"
-        onPointerDown={handlePointerDown(action)}
-        onPointerUp={releasePointer}
-        onPointerCancel={releasePointer}
-        onLostPointerCapture={releasePointer}
-      >
-        {spec.label ?? fallbackLabel}
-      </button>
+      <div className="pad-action-slot" key={action}>
+        <button
+          type="button"
+          aria-label={spec.label ?? letter}
+          aria-disabled={spec.behavior === "off"}
+          className={`pad-btn pad-action-btn ${letter.toLowerCase()}`}
+          onPointerDown={handlePointerDown(action)}
+          onPointerUp={releasePointer}
+          onPointerCancel={releasePointer}
+          onLostPointerCapture={releasePointer}
+        >
+          <span className="pad-action-ring" aria-hidden="true" />
+          <span className="pad-action-letter" aria-hidden="true">
+            {letter}
+          </span>
+        </button>
+        <span className="pad-action-label" aria-hidden="true">
+          {spec.label ?? ""}
+        </span>
+      </div>
     );
   }
   return (
@@ -171,14 +185,38 @@ export default function TouchGamepad({
         aria-label={paused ? "Reanudar" : "Pausar"}
         onClick={() => onTogglePauseRef.current()}
       >
+        <span className="pill-dot start" aria-hidden="true" />
         START
       </button>
       <div className="pad-row">
         <div className="pad-dir">
-          {renderDirButton("up", "Arriba", "up", "▲")}
-          {renderDirButton("left", "Izquierda", "left", "◀")}
-          {renderDirButton("right", "Derecha", "right", "▶")}
-          {renderDirButton("down", "Abajo", "down", "▼")}
+          {renderDirButton(
+            "up",
+            "Arriba",
+            "up",
+            dirArrow("M12 4 L20 16 L4 16 Z"),
+          )}
+          {renderDirButton(
+            "left",
+            "Izquierda",
+            "left",
+            dirArrow("M16 4 L16 20 L4 12 Z"),
+          )}
+          {renderDirButton(
+            "right",
+            "Derecha",
+            "right",
+            dirArrow("M8 4 L20 12 L8 20 Z"),
+          )}
+          {renderDirButton(
+            "down",
+            "Abajo",
+            "down",
+            dirArrow("M4 8 L20 8 L12 20 Z"),
+          )}
+          <div className="pad-hub" aria-hidden="true">
+            <span className="pad-hub-gem" />
+          </div>
         </div>
         <div className="pad-actions">
           {renderActionButton("b", "B")}
