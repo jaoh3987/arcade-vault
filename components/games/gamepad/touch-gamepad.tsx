@@ -75,6 +75,14 @@ export default function TouchGamepad({
         repeatTimers.current.set(action, { delay, interval });
       }, REPEAT_DELAY_MS);
       repeatTimers.current.set(action, { delay });
+    } else if (spec.behavior === "tap") {
+      // Simula el flanco de bajada+subida de una pulsación de teclado real.
+      // Sin el `false` inmediato, un motor que arma su detección de flanco
+      // con una transición true→false→true (p.ej. Asteroides y `Space`)
+      // se queda "atascado" en true tras el primer toque y no vuelve a
+      // disparar. Los motores que ignoran `pressed === false` en acciones
+      // discretas (Caída, Serpentina) no se ven afectados por este `false`.
+      onActionRef.current(action, false);
     }
   }
   function endPress(action: GameAction) {

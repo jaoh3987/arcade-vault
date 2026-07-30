@@ -3422,8 +3422,8 @@ a {
       "dir crt start"
       "dir crt actions";
     align-items: center;
-    gap: 14px;
-    padding: 16px 14px;
+    gap: 10px;
+    padding: 10px 12px;
     background: linear-gradient(180deg, #1c1c28 0%, #0c0c14 100%);
     border: 1px solid var(--line);
     border-radius: 22px;
@@ -3456,11 +3456,11 @@ a {
   }
   .crt {
     grid-area: crt;
-    /* 258px ≈ nav + HUD compacto por encima de la grid, más el padding que el
-       chasis MK-II de `.player-stage` añade por encima y por debajo (spec 13);
-       sin restarlo, `max-height: 100svh` ignora ese espacio y el marco se sale
-       del alto del viewport. */
-    max-height: calc(100svh - 258px);
+    /* 230px ≈ nav + HUD compacto por encima de la grid, más el padding
+       reducido que el chasis MK-II de `.player-stage` añade por encima y por
+       debajo (spec 13); sin restarlo, `max-height: 100svh` ignora ese espacio
+       y el marco se sale del alto del viewport. */
+    max-height: calc(100svh - 230px);
   }
   .touch-gamepad {
     display: contents;
@@ -3488,6 +3488,20 @@ a {
     justify-self: end;
     align-self: start;
     flex-direction: column;
+    gap: 8px;
+  }
+  /* Apiladas en columna, dos esferas de 74px + su etiqueta se comen el alto
+     disponible del emulador; en horizontal se reducen y se omite la etiqueta
+     bajo el botón (el `aria-label` conserva el nombre de la acción). */
+  .pad-action-btn {
+    width: 52px;
+    height: 52px;
+  }
+  .pad-action-letter {
+    font-size: 15px;
+  }
+  .pad-action-label {
+    display: none;
   }
 }
 
