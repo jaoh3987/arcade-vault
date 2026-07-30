@@ -3994,49 +3994,156 @@ a {
   animation: pulse-led 2s ease-in-out infinite;
 }
 .pad-actions {
+  position: relative;
+  z-index: 1;
   display: flex;
-  gap: 6px;
+  gap: 22px;
   flex-shrink: 0;
 }
+.pad-action-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
 .pad-action-btn {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 4px 6px;
-  border-radius: 14px;
-  border-color: var(--magenta);
+  position: relative;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  background:
+    radial-gradient(
+      circle at 32% 26%,
+      rgba(255, 255, 255, 0.25),
+      transparent 50%
+    ),
+    radial-gradient(circle at 50% 55%, var(--ab-mid), var(--ab-deep) 75%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 6px 0 #050507,
+    0 0 22px var(--ab-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.4);
+  transition:
+    transform 80ms,
+    box-shadow 140ms;
+}
+.pad-action-btn.a {
   color: var(--magenta);
-  background: rgba(255, 0, 110, 0.08);
-  font-size: 7px;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
+  --ab-mid: rgba(255, 0, 110, 0.7);
+  --ab-deep: rgba(110, 0, 40, 0.95);
+  --ab-glow: rgba(255, 0, 110, 0.4);
+}
+.pad-action-btn.b {
+  color: var(--cyan);
+  --ab-mid: rgba(0, 200, 230, 0.7);
+  --ab-deep: rgba(0, 50, 70, 0.95);
+  --ab-glow: rgba(0, 245, 255, 0.4);
+}
+.pad-action-letter {
+  position: relative;
+  z-index: 2;
+  font-family: var(--pixel);
+  font-size: 22px;
+  color: #fff;
+  letter-spacing: 0.02em;
+}
+.pad-action-btn.a .pad-action-letter {
+  text-shadow:
+    0 0 8px var(--magenta),
+    0 0 18px var(--magenta),
+    0 1px 0 rgba(0, 0, 0, 0.6);
+}
+.pad-action-btn.b .pad-action-letter {
+  text-shadow:
+    0 0 8px var(--cyan),
+    0 0 18px var(--cyan),
+    0 1px 0 rgba(0, 0, 0, 0.6);
+}
+.pad-action-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px dashed currentColor;
+  opacity: 0;
+  transition:
+    opacity 140ms,
+    transform 200ms;
 }
 .pad-action-btn:active {
-  background: rgba(255, 0, 110, 0.25);
-  box-shadow: 0 0 12px rgba(255, 0, 110, 0.5);
+  transform: translateY(4px) scale(0.97);
+  box-shadow:
+    0 1px 0 #050507,
+    0 0 36px var(--ab-glow),
+    inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+.pad-action-btn:active .pad-action-ring {
+  opacity: 1;
+  transform: scale(1.08);
+}
+.pad-action-label {
+  min-height: 8px;
+  font-family: var(--pixel);
+  font-size: 7px;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  white-space: nowrap;
 }
 .pad-start {
+  position: relative;
+  z-index: 1;
   -webkit-tap-highlight-color: transparent;
-  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   min-height: 44px;
-  padding: 4px 8px;
-  border: 1px solid var(--yellow);
-  background: rgba(245, 255, 0, 0.08);
-  color: var(--yellow);
+  padding: 8px 18px;
+  background: linear-gradient(180deg, #1a1a25, #0a0a12);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
   font-family: var(--pixel);
-  font-size: 8px;
-  letter-spacing: 0.1em;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--ink-dim);
   cursor: pointer;
   touch-action: none;
   flex-shrink: 0;
+  box-shadow:
+    0 3px 0 #050507,
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition:
+    transform 80ms,
+    box-shadow 140ms,
+    color 140ms,
+    border-color 140ms;
+}
+.pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 0 6px var(--yellow);
+}
+.pill-dot.start {
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
 }
 .pad-start:active {
-  background: rgba(245, 255, 0, 0.25);
-  box-shadow: 0 0 12px rgba(245, 255, 0, 0.5);
+  transform: translateY(2px);
+  color: var(--yellow);
+  border-color: var(--yellow);
+  box-shadow:
+    0 1px 0 #050507,
+    inset 0 0 12px rgba(245, 255, 0, 0.35),
+    0 0 10px rgba(245, 255, 0, 0.45);
 }
 .pad-btn[aria-disabled="true"],
 .pad-start[aria-disabled="true"] {
   opacity: 0.28;
-  box-shadow: none;
+  pointer-events: none;
 }
 .touch-gamepad[aria-hidden="true"] {
   opacity: 0.4;
