@@ -4150,6 +4150,21 @@ a {
   pointer-events: none;
 }
 
+/* El mando respeta prefers-reduced-motion: sin pulso de LED ni transiciones de estado. */
+@media (prefers-reduced-motion: reduce) {
+  .pad-hub-gem {
+    animation: none;
+  }
+  .touch-gamepad,
+  .pad-dir-btn,
+  .pad-dir-arrow,
+  .pad-action-btn,
+  .pad-action-ring,
+  .pad-start {
+    transition: none;
+  }
+}
+
 /* El mando solo existe en punteros gruesos (dedo); en ratón/trackpad no ocupa espacio. */
 @media (pointer: fine) {
   .touch-gamepad {
