@@ -23,6 +23,12 @@ import SerpentinaCanvas, {
   type SnakeCanvasHandle,
 } from "@/components/games/serpentina/serpentina-canvas";
 import type { SnakeCallbacks } from "@/components/games/serpentina/engine";
+import TouchGamepad from "@/components/games/gamepad/touch-gamepad";
+import {
+  ACTION_MAPS,
+  ALL_OFF,
+  type GameAction,
+} from "@/components/games/gamepad/actions";
 export default function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
   const avUser = useAvUser();
@@ -129,6 +135,17 @@ export default function GamePlayer({ game }: { game: Game }) {
       setOver(true);
     }
   };
+  const dispatchAction = (action: GameAction, pressed: boolean) => {
+    if (isAsteroides) {
+      canvasRef.current?.pressAction(action, pressed);
+    } else if (isCaida) {
+      caidaCanvasRef.current?.pressAction(action, pressed);
+    } else if (isBloqueBuster) {
+      bloqueBusterCanvasRef.current?.pressAction(action, pressed);
+    } else if (isSerpentina) {
+      serpentinaCanvasRef.current?.pressAction(action, pressed);
+    }
+  };
   const restart = () => {
     setPaused(false);
     setOver(false);
@@ -210,64 +227,73 @@ export default function GamePlayer({ game }: { game: Game }) {
           </button>
         </div>
       </div>
-      <div className="crt">
-        <div className="crt-screen">
-          {isAsteroides ? (
-            <AsteroidsCanvas
-              ref={canvasRef}
-              callbacks={asteroidsCallbacks}
-              skin={skin}
-            />
-          ) : isCaida ? (
-            <CaidaCanvas ref={caidaCanvasRef} callbacks={tetrisCallbacks} />
-          ) : isBloqueBuster ? (
-            <BloqueBusterCanvas
-              ref={bloqueBusterCanvasRef}
-              callbacks={arkanoidCallbacks}
-            />
-          ) : isSerpentina ? (
-            <SerpentinaCanvas
-              ref={serpentinaCanvasRef}
-              callbacks={snakeCallbacks}
-            />
-          ) : (
-            <div className="game-arena">
-              <div className="grid-floor" />
-              <div className="enemy e1" />
-              <div className="enemy e2" />
-              <div className="enemy e3" />
-              <div className="player-ship" />
-            </div>
-          )}
-          {paused && (
-            <div
-              className="crt-content"
-              style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
-            >
-              <div>
-                <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
-                  EN PAUSA
-                </div>
-                <div
-                  className="mono"
-                  style={{
-                    fontSize: 11,
-                    color: "var(--ink-dim)",
-                    marginTop: 10,
-                    letterSpacing: "0.16em",
-                  }}
-                >
-                  PULSA REANUDAR PARA CONTINUAR
+      <div className="player-stage">
+        <div className="crt">
+          <div className="crt-screen">
+            {isAsteroides ? (
+              <AsteroidsCanvas
+                ref={canvasRef}
+                callbacks={asteroidsCallbacks}
+                skin={skin}
+              />
+            ) : isCaida ? (
+              <CaidaCanvas ref={caidaCanvasRef} callbacks={tetrisCallbacks} />
+            ) : isBloqueBuster ? (
+              <BloqueBusterCanvas
+                ref={bloqueBusterCanvasRef}
+                callbacks={arkanoidCallbacks}
+              />
+            ) : isSerpentina ? (
+              <SerpentinaCanvas
+                ref={serpentinaCanvasRef}
+                callbacks={snakeCallbacks}
+              />
+            ) : (
+              <div className="game-arena">
+                <div className="grid-floor" />
+                <div className="enemy e1" />
+                <div className="enemy e2" />
+                <div className="enemy e3" />
+                <div className="player-ship" />
+              </div>
+            )}
+            {paused && (
+              <div
+                className="crt-content"
+                style={{ background: "rgba(0,0,0,0.6)", zIndex: 5 }}
+              >
+                <div>
+                  <div className="pixel neon-yellow" style={{ fontSize: 22 }}>
+                    EN PAUSA
+                  </div>
+                  <div
+                    className="mono"
+                    style={{
+                      fontSize: 11,
+                      color: "var(--ink-dim)",
+                      marginTop: 10,
+                      letterSpacing: "0.16em",
+                    }}
+                  >
+                    PULSA REANUDAR PARA CONTINUAR
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
+          <div className="crt-bottom">
+            <span className="led">SEÑAL OK</span>
+            <span>{game.title} · CRT-83 · 60 HZ</span>
+            <span>CARGA · 1MB</span>
+          </div>
         </div>
-        <div className="crt-bottom">
-          <span className="led">SEÑAL OK</span>
-          <span>{game.title} · CRT-83 · 60 HZ</span>
-          <span>CARGA · 1MB</span>
-        </div>
+        <TouchGamepad
+          map={ACTION_MAPS[game.id] ?? ALL_OFF}
+          onAction={dispatchAction}
+          onTogglePause={togglePause}
+          paused={paused}
+          disabled={over}
+        />
       </div>
       {over && (
         <div className="modal-bd">

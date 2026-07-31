@@ -13,6 +13,7 @@
  * a diferencia de Asteroids no depende del tamaño renderizado: `resize()` solo
  * necesita volver a dibujar con el nuevo tamaño de bloque, sin recalcular física.
  */
+import type { GameAction } from "@/components/games/gamepad/actions";
 /** Callbacks invocados cuando cambia el estado observable del juego. */
 export interface TetrisCallbacks {
   onScoreChange(score: number): void;
@@ -29,6 +30,8 @@ export interface TetrisHandle {
   restart(): void;
   /** Redibuja el tablero y el preview al nuevo tamaño de canvas. No reescala la lógica del juego. */
   resize(width: number, height: number): void;
+  /** Aplica una acción del mando táctil, equivalente a una tecla del juego. Ignora `pressed === false`. */
+  pressAction(action: GameAction, pressed: boolean): void;
   /** Cancela el loop y remueve el listener de teclado. Llamar siempre al desmontar. */
   destroy(): void;
 }
@@ -334,33 +337,44 @@ export function createTetrisEngine(
     "ArrowUp",
     "Space",
   ]);
+  /** Único camino de entrada para teclado y táctil: aplica una acción discreta. */
+  function applyAction(action: GameAction) {
+    if (paused || gameOver) return;
+    switch (action) {
+      case "left":
+        if (!collide(current.shape, current.x - 1, current.y)) current.x--;
+        break;
+      case "right":
+        if (!collide(current.shape, current.x + 1, current.y)) current.x++;
+        break;
+      case "down":
+        softDrop();
+        break;
+      case "up":
+      case "a":
+        tryRotate();
+        break;
+      case "b":
+        hardDrop();
+        break;
+    }
+  }
+  const CODE_TO_ACTION: Partial<Record<string, GameAction>> = {
+    ArrowLeft: "left",
+    ArrowRight: "right",
+    ArrowDown: "down",
+    ArrowUp: "up",
+    KeyX: "a",
+    Space: "b",
+  };
   function onKeyDown(e: KeyboardEvent) {
     if (GAME_KEYS.has(e.code)) e.preventDefault(); // evita que la página scrollee mientras se juega
     if (e.code === "KeyP") {
       setPausedInternal(!paused);
       return;
     }
-    if (paused || gameOver) return;
-    switch (e.code) {
-      case "ArrowLeft":
-        if (!collide(current.shape, current.x - 1, current.y)) current.x--;
-        break;
-      case "ArrowRight":
-        if (!collide(current.shape, current.x + 1, current.y)) current.x++;
-        break;
-      case "ArrowDown":
-        softDrop();
-        break;
-      case "ArrowUp":
-      case "KeyX":
-        tryRotate();
-        break;
-      case "Space":
-        hardDrop();
-        break;
-      default:
-        return;
-    }
+    const action = CODE_TO_ACTION[e.code];
+    if (action) applyAction(action);
   }
   window.addEventListener("keydown", onKeyDown);
   // ── Loop ──
@@ -403,6 +417,10 @@ export function createTetrisEngine(
       boardH = height;
       draw();
       drawNext();
+    },
+    pressAction(action: GameAction, isPressed: boolean) {
+      if (!isPressed) return;
+      applyAction(action);
     },
     destroy() {
       if (rafId !== null) cancelAnimationFrame(rafId);

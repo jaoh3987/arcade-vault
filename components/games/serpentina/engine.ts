@@ -11,6 +11,7 @@
  * recalcula el tamaño de celda para redibujar, sin afectar la lógica ni las colisiones.
  */
 import { FRUITS, FRUIT_KEYS, FRUIT_SHEET_SRC } from "./sprites";
+import type { GameAction } from "@/components/games/gamepad/actions";
 /** Callbacks invocados cuando cambia el estado observable del juego. */
 export interface SnakeCallbacks {
   onScoreChange(score: number): void;
@@ -28,6 +29,8 @@ export interface SnakeHandle {
   restart(): void;
   /** Recalcula el tamaño de celda y redibuja. No afecta la lógica del juego en curso. */
   resize(width: number, height: number): void;
+  /** Aplica una acción del mando táctil, equivalente a una tecla del juego. Ignora `pressed === false`. */
+  pressAction(action: GameAction, pressed: boolean): void;
   /** Cancela el loop, remueve el listener de teclado y detiene una carga de imagen pendiente. */
   destroy(): void;
 }
@@ -231,21 +234,25 @@ export function createSnakeEngine(
     }
   }
   // ── Input, aislado por instancia ──
-  function onKeyDown(e: KeyboardEvent) {
-    if (MOVE_KEYS.has(e.key)) e.preventDefault(); // evita que la página scrollee mientras se juega
-    if (e.key === "p" || e.key === "P" || e.key === "Escape") {
-      if (!gameOver) applyPaused(!paused);
-      return;
-    }
+  /** Único camino de entrada para teclado y táctil: encola una dirección respetando la guarda anti-180°. */
+  function queueDir(newDir: Cell) {
     if (paused || gameOver) return;
-    const newDir = keyToDir(e.key);
-    if (!newDir) return;
     // Compara contra la dirección efectiva más reciente (última encolada, o la actual si
     // no hay cola), no contra la última tecla presionada: evita el giro de 180° en un tick.
     const reference = dirQueue.length > 0 ? dirQueue[dirQueue.length - 1] : dir;
     if (isOpposite(newDir, reference)) return;
     if (dirQueue.length >= 2) return;
     dirQueue.push(newDir);
+  }
+  function onKeyDown(e: KeyboardEvent) {
+    if (MOVE_KEYS.has(e.key)) e.preventDefault(); // evita que la página scrollee mientras se juega
+    if (e.key === "p" || e.key === "P" || e.key === "Escape") {
+      if (!gameOver) applyPaused(!paused);
+      return;
+    }
+    const newDir = keyToDir(e.key);
+    if (!newDir) return;
+    queueDir(newDir);
   }
   window.addEventListener("keydown", onKeyDown);
   // ── Dibujado ──
@@ -340,6 +347,11 @@ export function createSnakeEngine(
       boardW = width;
       boardH = height;
       draw();
+    },
+    pressAction(action: GameAction, isPressed: boolean) {
+      if (!isPressed) return;
+      const newDir = DIRS[action as keyof typeof DIRS];
+      if (newDir) queueDir(newDir);
     },
     destroy() {
       destroyed = true;
