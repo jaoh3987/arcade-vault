@@ -44,28 +44,13 @@ export default function GamePlayer({ game }: { game: Game }) {
   const isFrogger = game.id === "frogger";
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
-  const [asteroidesLevel, setAsteroidesLevel] = useState(1);
   const [tripleShot, setTripleShot] = useState(0);
-  const [caidaLevel, setCaidaLevel] = useState(1);
   const [lines, setLines] = useState(0);
-  const [bloqueBusterLevel, setBloqueBusterLevel] = useState(1);
-  const [serpentinaLevel, setSerpentinaLevel] = useState(1);
-  const [froggerLevel, setFroggerLevel] = useState(1);
+  const [level, setLevel] = useState(1);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [customName, setCustomName] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const level = isAsteroides
-    ? asteroidesLevel
-    : isCaida
-      ? caidaLevel
-      : isBloqueBuster
-        ? bloqueBusterLevel
-        : isSerpentina
-          ? serpentinaLevel
-          : isFrogger
-            ? froggerLevel
-            : 1 + Math.floor(score / 2500);
   const name = customName ?? avUser?.name ?? "INVITADO";
   const canvasRef = useRef<AsteroidsCanvasHandle>(null);
   const caidaCanvasRef = useRef<TetrisCanvasHandle>(null);
@@ -75,7 +60,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   const asteroidsCallbacks: AsteroidsCallbacks = {
     onScoreChange: setScore,
     onLivesChange: setLives,
-    onLevelChange: setAsteroidesLevel,
+    onLevelChange: setLevel,
     onTripleShotChange: setTripleShot,
     onGameOver: (finalScore) => {
       setScore(finalScore);
@@ -85,7 +70,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   const tetrisCallbacks: TetrisCallbacks = {
     onScoreChange: setScore,
     onLinesChange: setLines,
-    onLevelChange: setCaidaLevel,
+    onLevelChange: setLevel,
     onPauseChange: setPaused,
     onGameOver: (finalScore) => {
       setScore(finalScore);
@@ -95,7 +80,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   const arkanoidCallbacks: ArkanoidCallbacks = {
     onScoreChange: setScore,
     onLivesChange: setLives,
-    onLevelChange: setBloqueBusterLevel,
+    onLevelChange: setLevel,
     onPauseChange: setPaused,
     onGameOver: (finalScore) => {
       setScore(finalScore);
@@ -105,7 +90,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   const snakeCallbacks: SnakeCallbacks = {
     onScoreChange: setScore,
     onLivesChange: setLives,
-    onLevelChange: setSerpentinaLevel,
+    onLevelChange: setLevel,
     onPauseChange: setPaused,
     onGameOver: (finalScore) => {
       setScore(finalScore);
@@ -115,7 +100,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   const froggerCallbacks: FroggerCallbacks = {
     onScoreChange: setScore,
     onLivesChange: setLives,
-    onLevelChange: setFroggerLevel,
+    onLevelChange: setLevel,
     onGameOver: (finalScore) => {
       setScore(finalScore);
       setOver(true);
