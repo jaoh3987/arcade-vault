@@ -4,9 +4,10 @@ Rutas cubiertas por `specs/13-skin-mando-mk-ii.md` en adelante (`/`, `/bibliotec
 `/juegos/[id]`, `/salon-de-la-fama`, `/acerca-de`, `/login`). `/juegos/[id]/jugar` queda fuera:
 territorio cerrado de los specs 12/13.
 
-| Ruta      | 390×844 | 360×800 | 768×1024 | Landscape 844×390 | safe-area | Fecha      | Nota                                                                                          |
-| --------- | ------- | ------- | -------- | ------------------ | --------- | ---------- | ----------------------------------------------------------------------------------------------- |
-| `/login`  | OK      | OK      | OK       | OK                  | Sí        | 2026-07-29 | Ver detalle abajo. Nav (`components/nav.tsx` breakpoint) y `.auth-card` corregidos.               |
+| Ruta                            | 390×844 | 360×800 | 768×1024 | Landscape 844×390 | safe-area | Fecha      | Nota                                                                                          |
+| -------------------------------- | ------- | ------- | -------- | ------------------ | --------- | ---------- | ----------------------------------------------------------------------------------------------- |
+| `/login`                        | OK      | OK      | OK       | OK                  | Sí        | 2026-07-29 | Ver detalle abajo. Nav (`components/nav.tsx` breakpoint) y `.auth-card` corregidos.               |
+| `/juegos/frogger` (`/juegos/[id]`) | OK   | OK      | OK       | OK                  | Sí (heredado de nav) | 2026-07-30 | Ver detalle abajo. Sin síntomas; cero CSS tocado.                                            |
 
 ## `/login` — detalle de la corrida 2026-07-29
 
@@ -59,14 +60,62 @@ el mando táctil (`components/games/gamepad/*`), ni `.cover-*`.
 levantó `next dev -p 3001` para verificar en caliente; el build de producción (`npm run build`)
 se corrió al final sobre el código ya editado y terminó limpio.
 
+## `/juegos/frogger` (ruta genérica `/juegos/[id]`) — detalle de la corrida 2026-07-30
+
+**Motivación:** `frogger` es un juego nuevo, recién añadido a `GAMES` en esta rama
+(`spec-game-jam-frogger-01-frogger-core`). Su página de detalle usa la misma plantilla genérica
+`app/juegos/[id]/page.tsx` que ya usan los otros 4 juegos, pero el contenido específico de frogger
+(título "FROGGER", descripción larga de 4 líneas, `.cover-frogger`) no se había verificado en
+navegador. **No** se auditó `/juegos/frogger/jugar` (pantalla de juego, territorio cerrado del spec
+12/13) ni ninguna otra ruta.
+
+**Síntomas encontrados (antes de tocar CSS):** ninguno. La plantilla `.av-detail` / `.detail-*` /
+`.leaderboard` ya tenía media queries desde una corrida anterior (colapso a una columna en
+`max-width: 900px` en `app/globals.css:923-927`, padding reducido en `max-width: 620px` en
+`app/globals.css:1819-1822`), y el nav ya colapsaba a hamburguesa en `900px` (heredado del ajuste
+de la corrida de `/login`, `2026-07-29`). Verificado con `browser_evaluate` en los 4 viewports
+móviles/tablet:
+
+| Ruta               | Viewport | Overflow horizontal | Targets táctiles <44px | Texto <12px nuevo | Resultado |
+| ------------------- | -------- | -------------------- | ------------------------ | ------------------- | --------- |
+| `/juegos/frogger`   | 390×844  | No                    | Ninguno                   | Ninguno nuevo (solo etiquetas `.pixel`/`.detail-tags` ya existentes en toda la app) | OK |
+| `/juegos/frogger`   | 360×800  | No                    | Ninguno                   | —                    | OK |
+| `/juegos/frogger`   | 768×1024 | No                    | Ninguno                   | —                    | OK |
+| `/juegos/frogger`   | 844×390  | No                    | Ninguno                   | —                    | OK |
+
+`.cover-frogger` (franjas cian de la carretera + rana) renderiza correctamente recortado dentro de
+`.detail-cover` (`aspect-ratio: 16/10; overflow: hidden`) en los 4 tamaños. La descripción larga
+de frogger (la más larga de los 5 juegos) no desborda `.detail-info p` en ningún viewport. El
+leaderboard (`.leaderboard`/`.lb-row`) con una sola fila (`INVITADO`) se ve correcto.
+
+**Correcciones aplicadas:** ninguna. Cero archivos CSS/JSX tocados — la plantilla genérica ya
+cumplía los criterios para el contenido de frogger.
+
+**Verificación:**
+
+- `1280×800` (control de no-regresión): capturado y comparado visualmente contra el layout de
+  escritorio existente; sin cambios (no se tocó ningún archivo). Confirma también, de paso, el
+  defecto preexistente ya anotado en la corrida de `/login` (wrap de "Salón de la Fama" en
+  `.av-nav .links` a 1280px) — no es nuevo, no corresponde a esta corrida.
+- Consola del navegador sin errores ni warnings en ninguno de los 5 viewports.
+- `npm run lint` — limpio.
+- `npm run build` — limpio (8 rutas generadas, sin errores de TypeScript).
+- `npm run check:games` — verde, 5 juegos coinciden entre `GAMES` y la tabla `games` (incluye
+  `frogger`).
+
+**No se tocó:** `/juegos/frogger/jugar`, el mando táctil, `components/games/frogger/engine.ts`,
+`lib/scores.ts`, `lib/data.ts`, la tabla `games`/`scores`, ni ninguna otra ruta.
+
 ## Rutas pendientes (orden por defecto)
 
 1. ~~`/`~~ — pendiente
 2. `/biblioteca` — pendiente
-3. `/juegos/[id]` — pendiente
+3. `/juegos/[id]` — la plantilla genérica está verificada para `frogger`; queda pendiente repetir
+   el barrido rápido con los otros 4 juegos (`asteroides`, `caida`, `bloque-buster`, `serpentina`)
+   si se quiere un cierre formal de toda la ruta, aunque comparten la misma plantilla ya verificada
+   sin CSS específico por juego más allá de `.cover-*` (fuera de alcance de este agente).
 4. `/salon-de-la-fama` — pendiente
 5. `/acerca-de` — pendiente
-6. ~~`/login`~~ — **hecho** (esta corrida)
+6. ~~`/login`~~ — hecho (2026-07-29)
 
-Siguiente sugerida: `/` (según el orden por defecto de la Fase 1, ya que no se ha auditado
-ninguna ruta anterior a `/login` todavía).
+Siguiente sugerida: `/` (según el orden por defecto de la Fase 1).

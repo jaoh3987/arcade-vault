@@ -10,3 +10,4 @@ cableada de punta a punta (motor + adapter + selector en `GamePlayer`). Ver deta
 | `caida`         | No            |
 | `bloque-buster` | No            |
 | `serpentina`    | No            |
+| `frogger`       | Sí            |
