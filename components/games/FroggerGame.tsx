@@ -387,7 +387,7 @@ export default function FroggerGame({
       // Movimiento de entidades de carretera y río, con reintroducción por el lado opuesto.
       lanes.forEach((lane) => {
         lane.entities.forEach((entity) => {
-          entity.col += (lane.speed * lane.dir * dt) / 16;
+          entity.col += (lane.speed * lane.dir * dt) / 1000;
           if (lane.dir === 1 && entity.col > COLS) {
             entity.col = -entity.width;
           } else if (lane.dir === -1 && entity.col + entity.width < 0) {
@@ -443,7 +443,7 @@ export default function FroggerGame({
         const lane = lanes.find((l) => l.row === frog.row);
         const support = getSupport(frog, lanes);
         if (lane && support) {
-          frog.col += (lane.speed * lane.dir * dt) / 16 / 1;
+          frog.col += (lane.speed * lane.dir * dt) / 1000;
           frog.targetCol = frog.col;
           if (frog.col < 0 || frog.col > COLS - 1) {
             killFrog();
