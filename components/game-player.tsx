@@ -44,7 +44,6 @@ export default function GamePlayer({ game }: { game: Game }) {
   const isFrogger = game.id === "frogger";
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
-  const [tripleShot, setTripleShot] = useState(0);
   const [lines, setLines] = useState(0);
   const [level, setLevel] = useState(1);
   const [paused, setPaused] = useState(false);
@@ -57,11 +56,22 @@ export default function GamePlayer({ game }: { game: Game }) {
   const bloqueBusterCanvasRef = useRef<ArkanoidCanvasHandle>(null);
   const serpentinaCanvasRef = useRef<SnakeCanvasHandle>(null);
   const froggerRef = useRef<FroggerGameHandle>(null);
+  // El contador de disparo triple cambia hasta 60 veces/segundo mientras el
+  // power-up está activo; se escribe directo al DOM para no forzar un
+  // re-render de todo GamePlayer en cada frame.
+  const tripleShotRef = useRef(0);
+  const tripleShotElRef = useRef<HTMLDivElement>(null);
   const asteroidsCallbacks: AsteroidsCallbacks = {
     onScoreChange: setScore,
     onLivesChange: setLives,
     onLevelChange: setLevel,
-    onTripleShotChange: setTripleShot,
+    onTripleShotChange: (secondsLeft) => {
+      tripleShotRef.current = secondsLeft;
+      const el = tripleShotElRef.current;
+      if (!el?.parentElement) return;
+      el.parentElement.style.display = secondsLeft > 0 ? "" : "none";
+      if (secondsLeft > 0) el.textContent = `${secondsLeft.toFixed(1)}s`;
+    },
     onGameOver: (finalScore) => {
       setScore(finalScore);
       setOver(true);
@@ -204,12 +214,14 @@ export default function GamePlayer({ game }: { game: Game }) {
               <div className="v">{lines}</div>
             </div>
           )}
-          {isAsteroides && tripleShot > 0 && (
-            <div className="hud-stat">
+          {isAsteroides && (
+            <div className="hud-stat" style={{ display: "none" }}>
               <div className="l">Disparo triple</div>
-              <div className="v" style={{ color: "var(--cyan)" }}>
-                {tripleShot.toFixed(1)}s
-              </div>
+              <div
+                className="v"
+                ref={tripleShotElRef}
+                style={{ color: "var(--cyan)" }}
+              />
             </div>
           )}
         </div>
