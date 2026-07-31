@@ -202,17 +202,48 @@ export default function FroggerGame({
     function resetRoundTimer() {
       timeLeft = roundTime(level);
     }
-    // TODO(Paso 5): reemplazar por la detección real de colisión con carriles de carretera.
-    function checkRoadCollision(_f: Frog, _ls: Lane[]): boolean {
-      return false;
+    function checkRoadCollision(f: Frog, ls: Lane[]): boolean {
+      return ls.some(
+        (lane) =>
+          lane.row === f.row &&
+          lane.row >= ROW_ROAD_TOP &&
+          lane.row <= ROW_ROAD_BOT &&
+          lane.entities.some(
+            (entity) =>
+              f.col >= entity.col && f.col < entity.col + entity.width,
+          ),
+      );
     }
-    // TODO(Paso 5): reemplazar por la detección real de soporte (troncos/tortugas) en el río.
-    function getSupport(_f: Frog, _ls: Lane[]): Entity | null {
-      return null;
+    function getSupport(f: Frog, ls: Lane[]): Entity | null {
+      const lane = ls.find(
+        (l) =>
+          l.row === f.row && l.row >= ROW_RIVER_TOP && l.row <= ROW_RIVER_BOT,
+      );
+      if (!lane) return null;
+      const entity = lane.entities.find(
+        (e) => f.col >= e.col && f.col < e.col + e.width,
+      );
+      if (!entity) return null;
+      if (entity.type === "turtle" && entity.submerged) return null;
+      return entity;
     }
-    // TODO(Paso 5): reemplazar por la lógica real de bocas destino (ocupar/morir).
     function checkGoal() {
-      // Sin implementación todavía: no anota ni mata, solo evita romper el loop.
+      const col = Math.round(frog.col);
+      const idx = GOAL_RANGES.findIndex(([s, e]) => col >= s && col <= e);
+      if (idx === -1 || goals[idx]) {
+        killFrog();
+        return;
+      }
+      goals[idx] = true;
+      addScore(50);
+      addScore(Math.floor(timeLeft / 1000) * 10);
+      if (goals.every(Boolean)) {
+        addScore(200);
+        completeRound();
+      } else {
+        resetFrogPosition();
+        resetRoundTimer();
+      }
     }
     function completeRound() {
       level += 1;
