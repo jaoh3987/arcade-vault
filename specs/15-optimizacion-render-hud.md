@@ -1,6 +1,6 @@
 # SPEC 15 — Optimización de render en el HUD de GamePlayer
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** ninguno (optimización transversal, no depende de specs previas)
 > **Fecha:** 2026-07-30
 > **Objetivo:** Eliminar el re-render de 60/s en `game-player.tsx` causado por el countdown del disparo triple de Asteroides y consolidar los 5 `useState` de nivel (uno por juego) en un único estado, reduciendo el trabajo de reconciliación de React durante la partida sin cambiar ningún comportamiento visible de los 5 juegos.
