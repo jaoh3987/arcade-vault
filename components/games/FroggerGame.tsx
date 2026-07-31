@@ -580,26 +580,8 @@ export default function FroggerGame({
       ctx.arc(fx - 5, fy - 6, 1.3, 0, Math.PI * 2);
       ctx.arc(fx + 5, fy - 6, 1.3, 0, Math.PI * 2);
       ctx.fill();
-      // HUD interno: score / nivel / vidas en la fila 0, barra de tiempo en su borde inferior.
-      ctx.fillStyle = palette.hudText;
-      ctx.font = "16px monospace";
-      ctx.textAlign = "left";
-      ctx.fillText(`SCORE ${score}`, 8, 18);
-      ctx.textAlign = "center";
-      ctx.fillText(`NIVEL ${level}`, CANVAS_W / 2, 18);
-      ctx.textAlign = "right";
-      for (let i = 0; i < 3; i++) {
-        const active = i < lives;
-        ctx.fillStyle = active ? palette.livesActive : palette.livesInactive;
-        if (active) {
-          ctx.shadowColor = palette.livesActive;
-          ctx.shadowBlur = palette.glow;
-        }
-        ctx.beginPath();
-        ctx.arc(CANVAS_W - 12 - i * 20, 12, 6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-      }
+      // HUD interno: solo la barra de tiempo en el borde inferior de la fila 0
+      // (score/nivel/vidas ya los muestra el HUD React de la plataforma).
       const timeRatio = Math.max(0, timeLeft / roundTime(level));
       ctx.fillStyle =
         timeRatio > 0.5
