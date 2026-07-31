@@ -42,6 +42,8 @@ interface Entity {
   width: number;
   type: "car" | "truck" | "log" | "turtle";
   submerged?: boolean;
+  /** Índice fijo en `palette.carColors`, asignado una vez al crear un coche (no recalculado por posición). */
+  colorIndex?: number;
 }
 interface Lane {
   row: number;
@@ -67,12 +69,22 @@ function layoutRoadEntities(): Entity[] {
   while (col < COLS) {
     const width = 1 + Math.floor(Math.random() * 3);
     const type: Entity["type"] = Math.random() < 0.6 ? "car" : "truck";
-    entities.push({ col, width, type });
+    entities.push({
+      col,
+      width,
+      type,
+      colorIndex: type === "car" ? Math.floor(Math.random() * 3) : undefined,
+    });
     const gap = 2 + Math.floor(Math.random() * 3);
     col += width + gap;
   }
   if (entities.length < 2) {
-    entities.push({ col: col + 4, width: 2, type: "car" });
+    entities.push({
+      col: col + 4,
+      width: 2,
+      type: "car",
+      colorIndex: Math.floor(Math.random() * 3),
+    });
   }
   return entities;
 }
@@ -107,28 +119,29 @@ function layoutTurtleEntities(): Entity[] {
   return entities;
 }
 /**
- * Genera una velocidad base fija por carril (2-4 cel/s carretera, 1-2.5 cel/s río), sin
- * escalar por nivel. Se genera una sola vez por partida para que cada carril mantenga su
- * identidad de velocidad relativa y el aumento por nivel se sienta gradual y predecible,
- * en vez de re-sortearse (y potencialmente saltar) en cada ronda.
+ * Genera una velocidad base fija por carril (1.4-2.8 cel/s carretera, 0.7-1.75 cel/s río —
+ * 30% más lento que el ritmo original), sin escalar por nivel. Se genera una sola vez por
+ * partida para que cada carril mantenga su identidad de velocidad relativa y el aumento por
+ * nivel se sienta gradual y predecible, en vez de re-sortearse (y potencialmente saltar) en
+ * cada ronda.
  */
 function generateBaseSpeeds(): number[] {
   const speeds: number[] = [];
   for (let row = ROW_ROAD_TOP; row <= ROW_ROAD_BOT; row++) {
-    speeds.push(randRange(2, 4));
+    speeds.push(randRange(1.4, 2.8));
   }
   for (let row = ROW_RIVER_TOP; row <= ROW_RIVER_BOT; row++) {
-    speeds.push(randRange(1, 2.5));
+    speeds.push(randRange(0.7, 1.75));
   }
   return speeds;
 }
 /**
  * Construye los carriles de carretera (filas 8-12) y río (filas 1-6) para un nivel dado,
  * escalando las velocidades base fijas (`baseSpeeds`, generadas una vez por partida) por
- * `levelFactor`. Cada nivel incrementa todas las velocidades en un 15% respecto al nivel 1.
+ * `levelFactor`. Cada nivel incrementa todas las velocidades en un 10% respecto al nivel 1.
  */
 function buildLanes(level: number, baseSpeeds: number[]): Lane[] {
-  const levelFactor = 1 + (level - 1) * 0.15;
+  const levelFactor = 1 + (level - 1) * 0.1;
   const lanes: Lane[] = [];
   let i = 0;
   for (let row = ROW_ROAD_TOP; row <= ROW_ROAD_BOT; row++) {
@@ -545,7 +558,7 @@ export default function FroggerGame({
           const y = lane.row * CELL;
           const w = entity.width * CELL;
           if (entity.type === "car") {
-            ctx.fillStyle = palette.carColors[Math.floor(entity.col) % 3];
+            ctx.fillStyle = palette.carColors[entity.colorIndex ?? 0];
             ctx.fillRect(x + 2, y + 6, w - 4, CELL - 12);
             ctx.fillStyle = palette.carWheel;
             ctx.beginPath();
