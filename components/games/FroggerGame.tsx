@@ -120,6 +120,19 @@ function buildLanes(level: number): Lane[] {
   }
   return lanes;
 }
+// Las 5 bocas destino (columna inicial, columna final) cubren 10 de las 16 columnas;
+// las columnas restantes son huecos letales entre bocas.
+const GOAL_RANGES: [number, number][] = [
+  [1, 2],
+  [4, 5],
+  [7, 8],
+  [10, 11],
+  [13, 14],
+];
+/** Duración de la ronda en ms: 15s en el nivel 1, -1s por nivel, piso de 6s. */
+function roundTime(level: number): number {
+  return Math.max(6000, 15000 - (level - 1) * 1000);
+}
 /** Canvas principal de Frogger: game loop, entidades y HUD interno, construido desde cero. */
 export default function FroggerGame({
   paused,
@@ -129,8 +142,364 @@ export default function FroggerGame({
   onGameOver,
 }: FroggerGameProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pausedRef = useRef(paused);
+  const callbacksRef = useRef({
+    onScoreChange,
+    onLivesChange,
+    onLevelChange,
+    onGameOver,
+  });
   useEffect(() => {
-    // El game loop se construye en los pasos siguientes del plan de implementación.
+    pausedRef.current = paused;
+  }, [paused]);
+  useEffect(() => {
+    callbacksRef.current = {
+      onScoreChange,
+      onLivesChange,
+      onLevelChange,
+      onGameOver,
+    };
+  });
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+    const ctx: CanvasRenderingContext2D = context;
+    let level = 1;
+    let score = 0;
+    let lives = 3;
+    let lanes = buildLanes(level);
+    let goals = new Array(GOAL_RANGES.length).fill(false);
+    let minRowReached = ROW_START;
+    let timeLeft = roundTime(level);
+    let totalElapsed = 0;
+    let pendingDir: Direction | null = null;
+    let lastTs = 0;
+    let ended = false;
+    let rafId = 0;
+    const startCol = Math.floor(COLS / 2);
+    const frog: Frog = {
+      col: startCol,
+      row: ROW_START,
+      animating: false,
+      animT: 0,
+      targetCol: startCol,
+      targetRow: ROW_START,
+    };
+    function addScore(delta: number) {
+      if (delta === 0) return;
+      score += delta;
+      callbacksRef.current.onScoreChange(score);
+    }
+    function resetFrogPosition() {
+      frog.col = startCol;
+      frog.row = ROW_START;
+      frog.animating = false;
+      frog.targetCol = startCol;
+      frog.targetRow = ROW_START;
+      minRowReached = ROW_START;
+    }
+    function resetRoundTimer() {
+      timeLeft = roundTime(level);
+    }
+    // TODO(Paso 5): reemplazar por la detección real de colisión con carriles de carretera.
+    function checkRoadCollision(_f: Frog, _ls: Lane[]): boolean {
+      return false;
+    }
+    // TODO(Paso 5): reemplazar por la detección real de soporte (troncos/tortugas) en el río.
+    function getSupport(_f: Frog, _ls: Lane[]): Entity | null {
+      return null;
+    }
+    // TODO(Paso 5): reemplazar por la lógica real de bocas destino (ocupar/morir).
+    function checkGoal() {
+      // Sin implementación todavía: no anota ni mata, solo evita romper el loop.
+    }
+    function completeRound() {
+      level += 1;
+      callbacksRef.current.onLevelChange(level);
+      goals = new Array(GOAL_RANGES.length).fill(false);
+      lanes = buildLanes(level);
+      resetFrogPosition();
+      resetRoundTimer();
+    }
+    function killFrog() {
+      lives -= 1;
+      callbacksRef.current.onLivesChange(lives);
+      if (lives <= 0) {
+        ended = true;
+        callbacksRef.current.onGameOver(score);
+        return;
+      }
+      resetFrogPosition();
+      resetRoundTimer();
+    }
+    function awardProgress() {
+      if (frog.row < minRowReached) {
+        addScore((minRowReached - frog.row) * 10);
+        minRowReached = frog.row;
+      }
+    }
+    function resolveCellLogic() {
+      if (frog.row === ROW_GOALS) {
+        checkGoal();
+        return;
+      }
+      if (
+        frog.row >= ROW_ROAD_TOP &&
+        frog.row <= ROW_ROAD_BOT &&
+        checkRoadCollision(frog, lanes)
+      ) {
+        killFrog();
+        return;
+      }
+      if (
+        frog.row >= ROW_RIVER_TOP &&
+        frog.row <= ROW_RIVER_BOT &&
+        !getSupport(frog, lanes)
+      ) {
+        killFrog();
+        return;
+      }
+      awardProgress();
+    }
+    function keyToDirection(k: string): Direction | null {
+      if (k === "ArrowUp") return "up";
+      if (k === "ArrowDown") return "down";
+      if (k === "ArrowLeft") return "left";
+      if (k === "ArrowRight") return "right";
+      return null;
+    }
+    function handleKeyDown(e: KeyboardEvent) {
+      const dir = keyToDirection(e.key);
+      if (dir) {
+        pendingDir = dir;
+        e.preventDefault();
+      }
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    function update(dt: number) {
+      // Movimiento de entidades de carretera y río, con reintroducción por el lado opuesto.
+      lanes.forEach((lane) => {
+        lane.entities.forEach((entity) => {
+          entity.col += (lane.speed * lane.dir * dt) / 16;
+          if (lane.dir === 1 && entity.col > COLS) {
+            entity.col = -entity.width;
+          } else if (lane.dir === -1 && entity.col + entity.width < 0) {
+            entity.col = COLS;
+          }
+        });
+      });
+      // Ciclo de inmersión de tortugas: 3s visibles / 1.5s bajo el agua, escalonado por índice.
+      totalElapsed += dt;
+      const cycle = 4500;
+      lanes.forEach((lane) => {
+        lane.entities.forEach((entity, i) => {
+          if (entity.type === "turtle") {
+            const phase = (totalElapsed + i * 1500) % cycle;
+            entity.submerged = phase >= 3000;
+          }
+        });
+      });
+      // Salto de la rana: inicia animación con la dirección pendiente, o la completa.
+      if (!frog.animating) {
+        if (pendingDir) {
+          let targetCol = frog.col;
+          let targetRow = frog.row;
+          if (pendingDir === "up") targetRow -= 1;
+          else if (pendingDir === "down") targetRow += 1;
+          else if (pendingDir === "left") targetCol -= 1;
+          else targetCol += 1;
+          targetCol = Math.min(COLS - 1, Math.max(0, targetCol));
+          targetRow = Math.min(ROW_START, Math.max(ROW_GOALS, targetRow));
+          if (targetCol !== frog.col || targetRow !== frog.row) {
+            frog.animating = true;
+            frog.animT = 0;
+            frog.targetCol = targetCol;
+            frog.targetRow = targetRow;
+          }
+          pendingDir = null;
+        }
+      } else {
+        frog.animT += dt;
+        if (frog.animT >= 120) {
+          frog.col = frog.targetCol;
+          frog.row = frog.targetRow;
+          frog.animating = false;
+          resolveCellLogic();
+        }
+      }
+      // Arrastre con el tronco/tortuga de soporte mientras la rana descansa en el río.
+      if (
+        !frog.animating &&
+        frog.row >= ROW_RIVER_TOP &&
+        frog.row <= ROW_RIVER_BOT
+      ) {
+        const lane = lanes.find((l) => l.row === frog.row);
+        const support = getSupport(frog, lanes);
+        if (lane && support) {
+          frog.col += (lane.speed * lane.dir * dt) / 16 / 1;
+          frog.targetCol = frog.col;
+          if (frog.col < 0 || frog.col > COLS - 1) {
+            killFrog();
+          }
+        } else if (!support) {
+          killFrog();
+        }
+      }
+      // Temporizador de ronda.
+      timeLeft -= dt;
+      if (timeLeft <= 0) {
+        timeLeft = 0;
+        killFrog();
+      }
+    }
+    function draw() {
+      ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+      // Fondo por zonas.
+      for (let row = 0; row < ROWS; row++) {
+        let color = "#000000";
+        if (row === ROW_GOALS) color = "#0a3d1a";
+        else if (row >= ROW_RIVER_TOP && row <= ROW_RIVER_BOT)
+          color = "#001a33";
+        else if (row === ROW_SAFE_MID || row === ROW_START) color = "#0a2e0a";
+        ctx.fillStyle = color;
+        ctx.fillRect(0, row * CELL, CANVAS_W, CELL);
+      }
+      // Bocas destino.
+      GOAL_RANGES.forEach(([s, e], idx) => {
+        const x = s * CELL;
+        const w = (e - s + 1) * CELL;
+        ctx.fillStyle = goals[idx] ? "#0f5c2e" : "#0a3d1a";
+        ctx.fillRect(x, ROW_GOALS * CELL, w, CELL);
+        ctx.strokeStyle = "#d4af37";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 1, ROW_GOALS * CELL + 1, w - 2, CELL - 2);
+        if (goals[idx]) {
+          ctx.fillStyle = "#00ff88";
+          ctx.beginPath();
+          ctx.ellipse(
+            x + w / 2,
+            ROW_GOALS * CELL + CELL / 2,
+            12,
+            10,
+            0,
+            0,
+            Math.PI * 2,
+          );
+          ctx.fill();
+        }
+      });
+      // Entidades de carretera y río.
+      lanes.forEach((lane) => {
+        lane.entities.forEach((entity) => {
+          const x = entity.col * CELL;
+          const y = lane.row * CELL;
+          const w = entity.width * CELL;
+          if (entity.type === "car") {
+            ctx.fillStyle = ["#ff3b3b", "#ffd23b", "#3b7bff"][
+              Math.floor(entity.col) % 3
+            ];
+            ctx.fillRect(x + 2, y + 6, w - 4, CELL - 12);
+            ctx.fillStyle = "#111111";
+            ctx.beginPath();
+            ctx.arc(x + 8, y + CELL - 8, 4, 0, Math.PI * 2);
+            ctx.arc(x + w - 8, y + CELL - 8, 4, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (entity.type === "truck") {
+            ctx.fillStyle = "#8a8a8a";
+            ctx.fillRect(x + 2, y + 4, w - 4, CELL - 8);
+            ctx.fillStyle = "#555555";
+            ctx.fillRect(x + 2, y + 4, Math.min(CELL - 8, w - 4), CELL - 8);
+          } else if (entity.type === "log") {
+            ctx.fillStyle = "#7a4a24";
+            ctx.fillRect(x + 2, y + 8, w - 4, CELL - 16);
+            ctx.strokeStyle = "#5a3418";
+            for (let i = 0; i < w; i += 10) {
+              ctx.beginPath();
+              ctx.moveTo(x + i, y + 8);
+              ctx.lineTo(x + i, y + CELL - 8);
+              ctx.stroke();
+            }
+          } else if (entity.type === "turtle") {
+            if (entity.submerged) {
+              ctx.strokeStyle = "rgba(0, 255, 136, 0.3)";
+              ctx.lineWidth = 1;
+              ctx.strokeRect(x + 2, y + 8, w - 4, CELL - 16);
+            } else {
+              ctx.fillStyle = "#2ecc71";
+              for (let i = 0; i < entity.width; i++) {
+                ctx.beginPath();
+                ctx.arc(
+                  x + i * CELL + CELL / 2,
+                  y + CELL / 2,
+                  14,
+                  0,
+                  Math.PI * 2,
+                );
+                ctx.fill();
+              }
+            }
+          }
+        });
+      });
+      // Rana, interpolada durante la animación de salto.
+      const t = frog.animating ? Math.min(1, frog.animT / 120) : 1;
+      const drawCol = frog.animating
+        ? frog.col + (frog.targetCol - frog.col) * t
+        : frog.col;
+      const drawRow = frog.animating
+        ? frog.row + (frog.targetRow - frog.row) * t
+        : frog.row;
+      const fx = drawCol * CELL + CELL / 2;
+      const fy = drawRow * CELL + CELL / 2;
+      ctx.fillStyle = "#00ff88";
+      ctx.beginPath();
+      ctx.ellipse(fx, fy, 14, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(fx - 5, fy - 6, 3, 0, Math.PI * 2);
+      ctx.arc(fx + 5, fy - 6, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#000000";
+      ctx.beginPath();
+      ctx.arc(fx - 5, fy - 6, 1.3, 0, Math.PI * 2);
+      ctx.arc(fx + 5, fy - 6, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+      // HUD interno: score / nivel / vidas en la fila 0, barra de tiempo en su borde inferior.
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "16px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(`SCORE ${score}`, 8, 18);
+      ctx.textAlign = "center";
+      ctx.fillText(`NIVEL ${level}`, CANVAS_W / 2, 18);
+      ctx.textAlign = "right";
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = i < lives ? "#00ff88" : "#333333";
+        ctx.beginPath();
+        ctx.arc(CANVAS_W - 12 - i * 20, 12, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const timeRatio = Math.max(0, timeLeft / roundTime(level));
+      ctx.fillStyle =
+        timeRatio > 0.5 ? "#00ff88" : timeRatio > 0.2 ? "#ffd23b" : "#ff3b3b";
+      ctx.fillRect(0, CELL - 4, CANVAS_W * timeRatio, 4);
+    }
+    function loop(ts: number) {
+      if (!lastTs) lastTs = ts;
+      const dt = ts - lastTs;
+      lastTs = ts;
+      if (!ended) {
+        if (!pausedRef.current) update(dt);
+        draw();
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+    rafId = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(rafId);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
   return (
     <canvas
