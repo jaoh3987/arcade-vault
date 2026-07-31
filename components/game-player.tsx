@@ -23,6 +23,10 @@ import SerpentinaCanvas, {
   type SnakeCanvasHandle,
 } from "@/components/games/serpentina/serpentina-canvas";
 import type { SnakeCallbacks } from "@/components/games/serpentina/engine";
+import FroggerGame, {
+  type FroggerCallbacks,
+  type FroggerGameHandle,
+} from "@/components/games/FroggerGame";
 import TouchGamepad from "@/components/games/gamepad/touch-gamepad";
 import {
   ACTION_MAPS,
@@ -37,6 +41,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   const isCaida = game.id === "caida";
   const isBloqueBuster = game.id === "bloque-buster";
   const isSerpentina = game.id === "serpentina";
+  const isFrogger = game.id === "frogger";
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
   const [asteroidesLevel, setAsteroidesLevel] = useState(1);
@@ -45,6 +50,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   const [lines, setLines] = useState(0);
   const [bloqueBusterLevel, setBloqueBusterLevel] = useState(1);
   const [serpentinaLevel, setSerpentinaLevel] = useState(1);
+  const [froggerLevel, setFroggerLevel] = useState(1);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
   const [customName, setCustomName] = useState<string | null>(null);
@@ -57,12 +63,15 @@ export default function GamePlayer({ game }: { game: Game }) {
         ? bloqueBusterLevel
         : isSerpentina
           ? serpentinaLevel
-          : 1 + Math.floor(score / 2500);
+          : isFrogger
+            ? froggerLevel
+            : 1 + Math.floor(score / 2500);
   const name = customName ?? avUser?.name ?? "INVITADO";
   const canvasRef = useRef<AsteroidsCanvasHandle>(null);
   const caidaCanvasRef = useRef<TetrisCanvasHandle>(null);
   const bloqueBusterCanvasRef = useRef<ArkanoidCanvasHandle>(null);
   const serpentinaCanvasRef = useRef<SnakeCanvasHandle>(null);
+  const froggerRef = useRef<FroggerGameHandle>(null);
   const asteroidsCallbacks: AsteroidsCallbacks = {
     onScoreChange: setScore,
     onLivesChange: setLives,
@@ -103,6 +112,15 @@ export default function GamePlayer({ game }: { game: Game }) {
       setOver(true);
     },
   };
+  const froggerCallbacks: FroggerCallbacks = {
+    onScoreChange: setScore,
+    onLivesChange: setLives,
+    onLevelChange: setFroggerLevel,
+    onGameOver: (finalScore) => {
+      setScore(finalScore);
+      setOver(true);
+    },
+  };
   const togglePause = () => {
     if (isCaida) {
       caidaCanvasRef.current?.setPaused(!paused);
@@ -131,6 +149,8 @@ export default function GamePlayer({ game }: { game: Game }) {
       bloqueBusterCanvasRef.current?.forceGameOver();
     } else if (isSerpentina) {
       serpentinaCanvasRef.current?.forceGameOver();
+    } else if (isFrogger) {
+      froggerRef.current?.forceGameOver();
     } else {
       setOver(true);
     }
@@ -158,6 +178,8 @@ export default function GamePlayer({ game }: { game: Game }) {
       bloqueBusterCanvasRef.current?.restart();
     } else if (isSerpentina) {
       serpentinaCanvasRef.current?.restart();
+    } else if (isFrogger) {
+      froggerRef.current?.restart();
     } else {
       setScore(0);
     }
@@ -247,6 +269,15 @@ export default function GamePlayer({ game }: { game: Game }) {
               <SerpentinaCanvas
                 ref={serpentinaCanvasRef}
                 callbacks={snakeCallbacks}
+              />
+            ) : isFrogger ? (
+              <FroggerGame
+                ref={froggerRef}
+                paused={paused}
+                onScoreChange={froggerCallbacks.onScoreChange}
+                onLivesChange={froggerCallbacks.onLivesChange}
+                onLevelChange={froggerCallbacks.onLevelChange}
+                onGameOver={froggerCallbacks.onGameOver}
               />
             ) : (
               <div className="game-arena">

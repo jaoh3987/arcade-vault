@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useImperativeHandle, useRef } from "react";
 /** Props del componente FroggerGame — ver spec 01-frogger-core.md */
 interface FroggerGameProps {
   paused: boolean;
@@ -8,6 +8,16 @@ interface FroggerGameProps {
   onLevelChange: (level: number) => void;
   onGameOver: (finalScore: number) => void;
 }
+/** Controles imperativos que `GamePlayer` usa para el botón FIN y "JUGAR DE NUEVO". */
+export interface FroggerGameHandle {
+  forceGameOver(): void;
+  restart(): void;
+}
+/** Callbacks que `GamePlayer` conecta al HUD React (mismo patrón que los demás juegos). */
+export type FroggerCallbacks = Pick<
+  FroggerGameProps,
+  "onScoreChange" | "onLivesChange" | "onLevelChange" | "onGameOver"
+>;
 // Cuadrícula: 16 columnas × 14 filas de 40px
 const COLS = 16;
 const ROWS = 14;
@@ -135,12 +145,13 @@ function roundTime(level: number): number {
 }
 /** Canvas principal de Frogger: game loop, entidades y HUD interno, construido desde cero. */
 export default function FroggerGame({
+  ref,
   paused,
   onScoreChange,
   onLivesChange,
   onLevelChange,
   onGameOver,
-}: FroggerGameProps) {
+}: FroggerGameProps & { ref?: React.Ref<FroggerGameHandle> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pausedRef = useRef(paused);
   const callbacksRef = useRef({
@@ -149,6 +160,18 @@ export default function FroggerGame({
     onLevelChange,
     onGameOver,
   });
+  const apiRef = useRef<FroggerGameHandle>({
+    forceGameOver: () => {},
+    restart: () => {},
+  });
+  useImperativeHandle(
+    ref,
+    () => ({
+      forceGameOver: () => apiRef.current.forceGameOver(),
+      restart: () => apiRef.current.restart(),
+    }),
+    [],
+  );
   useEffect(() => {
     pausedRef.current = paused;
   }, [paused]);
@@ -202,6 +225,32 @@ export default function FroggerGame({
     function resetRoundTimer() {
       timeLeft = roundTime(level);
     }
+    function resetAll() {
+      level = 1;
+      score = 0;
+      lives = 3;
+      lanes = buildLanes(level);
+      goals = new Array(GOAL_RANGES.length).fill(false);
+      totalElapsed = 0;
+      pendingDir = null;
+      ended = false;
+      resetFrogPosition();
+      resetRoundTimer();
+    }
+    apiRef.current.forceGameOver = () => {
+      if (ended) return;
+      ended = true;
+      callbacksRef.current.onLivesChange(0);
+      callbacksRef.current.onGameOver(score);
+    };
+    apiRef.current.restart = () => {
+      const wasEnded = ended;
+      resetAll();
+      lastTs = 0;
+      if (wasEnded) {
+        rafId = requestAnimationFrame(loop);
+      }
+    };
     function checkRoadCollision(f: Frog, ls: Lane[]): boolean {
       return ls.some(
         (lane) =>
