@@ -107,30 +107,50 @@ function layoutTurtleEntities(): Entity[] {
   return entities;
 }
 /**
- * Construye los carriles de carretera (filas 8-12) y río (filas 1-6) para un nivel dado.
- * Cada nivel incrementa todas las velocidades en un 15% respecto al nivel 1.
+ * Genera una velocidad base fija por carril (2-4 cel/s carretera, 1-2.5 cel/s río), sin
+ * escalar por nivel. Se genera una sola vez por partida para que cada carril mantenga su
+ * identidad de velocidad relativa y el aumento por nivel se sienta gradual y predecible,
+ * en vez de re-sortearse (y potencialmente saltar) en cada ronda.
  */
-function buildLanes(level: number): Lane[] {
+function generateBaseSpeeds(): number[] {
+  const speeds: number[] = [];
+  for (let row = ROW_ROAD_TOP; row <= ROW_ROAD_BOT; row++) {
+    speeds.push(randRange(2, 4));
+  }
+  for (let row = ROW_RIVER_TOP; row <= ROW_RIVER_BOT; row++) {
+    speeds.push(randRange(1, 2.5));
+  }
+  return speeds;
+}
+/**
+ * Construye los carriles de carretera (filas 8-12) y río (filas 1-6) para un nivel dado,
+ * escalando las velocidades base fijas (`baseSpeeds`, generadas una vez por partida) por
+ * `levelFactor`. Cada nivel incrementa todas las velocidades en un 15% respecto al nivel 1.
+ */
+function buildLanes(level: number, baseSpeeds: number[]): Lane[] {
   const levelFactor = 1 + (level - 1) * 0.15;
   const lanes: Lane[] = [];
+  let i = 0;
   for (let row = ROW_ROAD_TOP; row <= ROW_ROAD_BOT; row++) {
     const dir: 1 | -1 = row % 2 === 0 ? 1 : -1;
     lanes.push({
       row,
-      speed: randRange(2, 4) * levelFactor,
+      speed: baseSpeeds[i] * levelFactor,
       dir,
       entities: layoutRoadEntities(),
     });
+    i++;
   }
   for (let row = ROW_RIVER_TOP; row <= ROW_RIVER_BOT; row++) {
     const dir: 1 | -1 = row % 2 === 0 ? 1 : -1;
     const isLogLane = (row - ROW_RIVER_TOP) % 2 === 0;
     lanes.push({
       row,
-      speed: randRange(1, 2.5) * levelFactor,
+      speed: baseSpeeds[i] * levelFactor,
       dir,
       entities: isLogLane ? layoutLogEntities() : layoutTurtleEntities(),
     });
+    i++;
   }
   return lanes;
 }
@@ -210,7 +230,8 @@ export default function FroggerGame({
     let level = 1;
     let score = 0;
     let lives = 3;
-    let lanes = buildLanes(level);
+    let laneBaseSpeeds = generateBaseSpeeds();
+    let lanes = buildLanes(level, laneBaseSpeeds);
     let goals = new Array(GOAL_RANGES.length).fill(false);
     let minRowReached = ROW_START;
     let timeLeft = roundTime(level);
@@ -251,13 +272,17 @@ export default function FroggerGame({
       level = 1;
       score = 0;
       lives = 3;
-      lanes = buildLanes(level);
+      laneBaseSpeeds = generateBaseSpeeds();
+      lanes = buildLanes(level, laneBaseSpeeds);
       goals = new Array(GOAL_RANGES.length).fill(false);
       totalElapsed = 0;
       pendingDir = null;
       ended = false;
       resetFrogPosition();
       resetRoundTimer();
+      callbacksRef.current.onScoreChange(score);
+      callbacksRef.current.onLivesChange(lives);
+      callbacksRef.current.onLevelChange(level);
     }
     apiRef.current.forceGameOver = () => {
       if (ended) return;
@@ -324,11 +349,12 @@ export default function FroggerGame({
       level += 1;
       callbacksRef.current.onLevelChange(level);
       goals = new Array(GOAL_RANGES.length).fill(false);
-      lanes = buildLanes(level);
+      lanes = buildLanes(level, laneBaseSpeeds);
       resetFrogPosition();
       resetRoundTimer();
     }
     function killFrog() {
+      if (ended) return;
       lives -= 1;
       callbacksRef.current.onLivesChange(lives);
       if (lives <= 0) {
@@ -433,6 +459,16 @@ export default function FroggerGame({
           frog.animating = false;
           resolveCellLogic();
         }
+      }
+      // Colisión continua: si la rana está quieta en la carretera y un vehículo la
+      // alcanza (aunque no acabe de aterrizar ahí), muere igual que al saltar sobre él.
+      if (
+        !frog.animating &&
+        frog.row >= ROW_ROAD_TOP &&
+        frog.row <= ROW_ROAD_BOT &&
+        checkRoadCollision(frog, lanes)
+      ) {
+        killFrog();
       }
       // Arrastre con el tronco/tortuga de soporte mientras la rana descansa en el río.
       if (
