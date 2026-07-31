@@ -1,8 +1,12 @@
 "use client";
 import { useEffect, useImperativeHandle, useRef } from "react";
+import type { SkinId } from "@/lib/skins";
+import { getFroggerPalette, type FroggerPalette } from "./frogger-skins";
 /** Props del componente FroggerGame — ver spec 01-frogger-core.md */
 interface FroggerGameProps {
   paused: boolean;
+  /** Skin visual activa (clasico/neon/retro). Prop-driven: cambiarla nunca reinicia la partida. */
+  skin: SkinId;
   onScoreChange: (score: number) => void;
   onLivesChange: (lives: number) => void;
   onLevelChange: (level: number) => void;
@@ -147,6 +151,7 @@ function roundTime(level: number): number {
 export default function FroggerGame({
   ref,
   paused,
+  skin,
   onScoreChange,
   onLivesChange,
   onLevelChange,
@@ -154,15 +159,25 @@ export default function FroggerGame({
 }: FroggerGameProps & { ref?: React.Ref<FroggerGameHandle> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pausedRef = useRef(paused);
+  // Mantenido fresco por un efecto, igual que `callbacksRef`; usado como valor
+  // inicial dentro del efecto de montaje (que no cambia sus dependencias) y
+  // aplicado en caliente vía `apiRef.current.setSkin` en un efecto separado.
+  const skinRef = useRef(skin);
   const callbacksRef = useRef({
     onScoreChange,
     onLivesChange,
     onLevelChange,
     onGameOver,
   });
-  const apiRef = useRef<FroggerGameHandle>({
+  // `setSkin` es interno (no forma parte de `FroggerGameHandle`, que es lo
+  // único expuesto al padre vía `useImperativeHandle`): el skin es prop-driven,
+  // no un método imperativo más.
+  const apiRef = useRef<
+    FroggerGameHandle & { setSkin: (skin: SkinId) => void }
+  >({
     forceGameOver: () => {},
     restart: () => {},
+    setSkin: () => {},
   });
   useImperativeHandle(
     ref,
@@ -175,6 +190,10 @@ export default function FroggerGame({
   useEffect(() => {
     pausedRef.current = paused;
   }, [paused]);
+  useEffect(() => {
+    skinRef.current = skin;
+    apiRef.current.setSkin(skin);
+  }, [skin]);
   useEffect(() => {
     callbacksRef.current = {
       onScoreChange,
@@ -200,6 +219,9 @@ export default function FroggerGame({
     let lastTs = 0;
     let ended = false;
     let rafId = 0;
+    // Paleta activa; vive en el closure junto al resto del estado de partida
+    // (nunca como global de módulo). `setSkin` solo la reasigna.
+    let palette: FroggerPalette = getFroggerPalette(skinRef.current);
     const startCol = Math.floor(COLS / 2);
     const frog: Frog = {
       col: startCol,
@@ -250,6 +272,10 @@ export default function FroggerGame({
       if (wasEnded) {
         rafId = requestAnimationFrame(loop);
       }
+    };
+    /** Reasigna la paleta activa; nunca reinicia partida, posición, score, vidas ni nivel. */
+    apiRef.current.setSkin = (skin: SkinId) => {
+      palette = getFroggerPalette(skin);
     };
     function checkRoadCollision(f: Frog, ls: Lane[]): boolean {
       return ls.some(
@@ -434,14 +460,18 @@ export default function FroggerGame({
       }
     }
     function draw() {
+      // Red de seguridad: el canvas no aísla `shadowBlur` por llamada, así que
+      // un valor que quede puesto en un frame anterior se filtraría al fondo.
+      ctx.shadowBlur = 0;
       ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
       // Fondo por zonas.
       for (let row = 0; row < ROWS; row++) {
-        let color = "#000000";
-        if (row === ROW_GOALS) color = "#0a3d1a";
+        let color = palette.bgRoad;
+        if (row === ROW_GOALS) color = palette.bgGoalRow;
         else if (row >= ROW_RIVER_TOP && row <= ROW_RIVER_BOT)
-          color = "#001a33";
-        else if (row === ROW_SAFE_MID || row === ROW_START) color = "#0a2e0a";
+          color = palette.bgRiver;
+        else if (row === ROW_SAFE_MID || row === ROW_START)
+          color = palette.bgSafeRow;
         ctx.fillStyle = color;
         ctx.fillRect(0, row * CELL, CANVAS_W, CELL);
       }
@@ -449,13 +479,15 @@ export default function FroggerGame({
       GOAL_RANGES.forEach(([s, e], idx) => {
         const x = s * CELL;
         const w = (e - s + 1) * CELL;
-        ctx.fillStyle = goals[idx] ? "#0f5c2e" : "#0a3d1a";
+        ctx.fillStyle = goals[idx] ? palette.goalFilled : palette.goalEmpty;
         ctx.fillRect(x, ROW_GOALS * CELL, w, CELL);
-        ctx.strokeStyle = "#d4af37";
+        ctx.strokeStyle = palette.goalBorder;
         ctx.lineWidth = 2;
         ctx.strokeRect(x + 1, ROW_GOALS * CELL + 1, w - 2, CELL - 2);
         if (goals[idx]) {
-          ctx.fillStyle = "#00ff88";
+          ctx.fillStyle = palette.goalFlag;
+          ctx.shadowColor = palette.goalFlag;
+          ctx.shadowBlur = palette.glow;
           ctx.beginPath();
           ctx.ellipse(
             x + w / 2,
@@ -467,6 +499,7 @@ export default function FroggerGame({
             Math.PI * 2,
           );
           ctx.fill();
+          ctx.shadowBlur = 0;
         }
       });
       // Entidades de carretera y río.
@@ -476,24 +509,22 @@ export default function FroggerGame({
           const y = lane.row * CELL;
           const w = entity.width * CELL;
           if (entity.type === "car") {
-            ctx.fillStyle = ["#ff3b3b", "#ffd23b", "#3b7bff"][
-              Math.floor(entity.col) % 3
-            ];
+            ctx.fillStyle = palette.carColors[Math.floor(entity.col) % 3];
             ctx.fillRect(x + 2, y + 6, w - 4, CELL - 12);
-            ctx.fillStyle = "#111111";
+            ctx.fillStyle = palette.carWheel;
             ctx.beginPath();
             ctx.arc(x + 8, y + CELL - 8, 4, 0, Math.PI * 2);
             ctx.arc(x + w - 8, y + CELL - 8, 4, 0, Math.PI * 2);
             ctx.fill();
           } else if (entity.type === "truck") {
-            ctx.fillStyle = "#8a8a8a";
+            ctx.fillStyle = palette.truckBody;
             ctx.fillRect(x + 2, y + 4, w - 4, CELL - 8);
-            ctx.fillStyle = "#555555";
+            ctx.fillStyle = palette.truckCab;
             ctx.fillRect(x + 2, y + 4, Math.min(CELL - 8, w - 4), CELL - 8);
           } else if (entity.type === "log") {
-            ctx.fillStyle = "#7a4a24";
+            ctx.fillStyle = palette.logBody;
             ctx.fillRect(x + 2, y + 8, w - 4, CELL - 16);
-            ctx.strokeStyle = "#5a3418";
+            ctx.strokeStyle = palette.logGrain;
             for (let i = 0; i < w; i += 10) {
               ctx.beginPath();
               ctx.moveTo(x + i, y + 8);
@@ -502,11 +533,11 @@ export default function FroggerGame({
             }
           } else if (entity.type === "turtle") {
             if (entity.submerged) {
-              ctx.strokeStyle = "rgba(0, 255, 136, 0.3)";
+              ctx.strokeStyle = palette.turtleSubmerged;
               ctx.lineWidth = 1;
               ctx.strokeRect(x + 2, y + 8, w - 4, CELL - 16);
             } else {
-              ctx.fillStyle = "#2ecc71";
+              ctx.fillStyle = palette.turtleBody;
               for (let i = 0; i < entity.width; i++) {
                 ctx.beginPath();
                 ctx.arc(
@@ -532,22 +563,25 @@ export default function FroggerGame({
         : frog.row;
       const fx = drawCol * CELL + CELL / 2;
       const fy = drawRow * CELL + CELL / 2;
-      ctx.fillStyle = "#00ff88";
+      ctx.fillStyle = palette.frogBody;
+      ctx.shadowColor = palette.frogBody;
+      ctx.shadowBlur = palette.glow;
       ctx.beginPath();
       ctx.ellipse(fx, fy, 14, 12, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#ffffff";
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = palette.frogEyeWhite;
       ctx.beginPath();
       ctx.arc(fx - 5, fy - 6, 3, 0, Math.PI * 2);
       ctx.arc(fx + 5, fy - 6, 3, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#000000";
+      ctx.fillStyle = palette.frogEyePupil;
       ctx.beginPath();
       ctx.arc(fx - 5, fy - 6, 1.3, 0, Math.PI * 2);
       ctx.arc(fx + 5, fy - 6, 1.3, 0, Math.PI * 2);
       ctx.fill();
       // HUD interno: score / nivel / vidas en la fila 0, barra de tiempo en su borde inferior.
-      ctx.fillStyle = "#ffffff";
+      ctx.fillStyle = palette.hudText;
       ctx.font = "16px monospace";
       ctx.textAlign = "left";
       ctx.fillText(`SCORE ${score}`, 8, 18);
@@ -555,14 +589,24 @@ export default function FroggerGame({
       ctx.fillText(`NIVEL ${level}`, CANVAS_W / 2, 18);
       ctx.textAlign = "right";
       for (let i = 0; i < 3; i++) {
-        ctx.fillStyle = i < lives ? "#00ff88" : "#333333";
+        const active = i < lives;
+        ctx.fillStyle = active ? palette.livesActive : palette.livesInactive;
+        if (active) {
+          ctx.shadowColor = palette.livesActive;
+          ctx.shadowBlur = palette.glow;
+        }
         ctx.beginPath();
         ctx.arc(CANVAS_W - 12 - i * 20, 12, 6, 0, Math.PI * 2);
         ctx.fill();
+        ctx.shadowBlur = 0;
       }
       const timeRatio = Math.max(0, timeLeft / roundTime(level));
       ctx.fillStyle =
-        timeRatio > 0.5 ? "#00ff88" : timeRatio > 0.2 ? "#ffd23b" : "#ff3b3b";
+        timeRatio > 0.5
+          ? palette.timerHigh
+          : timeRatio > 0.2
+            ? palette.timerMid
+            : palette.timerLow;
       ctx.fillRect(0, CELL - 4, CANVAS_W * timeRatio, 4);
     }
     function loop(ts: number) {

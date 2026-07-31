@@ -229,7 +229,7 @@ export default function GamePlayer({ game }: { game: Game }) {
           )}
         </div>
         <div className="hud-actions">
-          {isAsteroides && (
+          {(isAsteroides || isFrogger) && (
             <SkinPicker
               value={skin}
               onChange={(next) => setGameSkin(game.id, next)}
@@ -274,6 +274,7 @@ export default function GamePlayer({ game }: { game: Game }) {
               <FroggerGame
                 ref={froggerRef}
                 paused={paused}
+                skin={skin}
                 onScoreChange={froggerCallbacks.onScoreChange}
                 onLivesChange={froggerCallbacks.onLivesChange}
                 onLevelChange={froggerCallbacks.onLevelChange}
