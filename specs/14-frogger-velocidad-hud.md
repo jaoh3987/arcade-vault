@@ -1,6 +1,6 @@
 # SPEC 14 — Corrección de velocidad y HUD interno en Frogger
 
-> **Estado:** Aprobado
+> **Estado:** implementado
 > **Depende de:** specs/game-jam/frogger/01-frogger-core.md (implementado en la rama spec-game-jam-frogger-01-frogger-core)
 > **Fecha:** 2026-07-31
 > **Objetivo:** Corregir el bug de unidades que hace que coches, camiones, troncos, tortugas y el arrastre de la rana en Frogger se muevan decenas de veces más rápido de lo previsto, y eliminar la superposición visual entre el HUD interno del canvas (score/nivel/vidas) y la fila de bocas destino, dejando solo la barra de tiempo dentro del área de juego.
