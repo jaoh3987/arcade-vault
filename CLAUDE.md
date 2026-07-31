@@ -15,6 +15,7 @@ Built with Spec Driven Design using the `/spec` and `/spec-impl` workflow from t
 - Usa siempre `/frontend-design` para diseñar antes de implementar las interfaces de usuario y obtener una propuesta de diseño con imágenes, tipografía, estilos, etc.
 - `/spec` y `/spec-impl` — flujo general de Spec Driven Design (crear spec → aprobar → implementar).
 - `/spec-juego <carpeta|id>` — skill propio del repo (`.claude/skills/spec-juego/`): genera la spec para portar un juego vanilla JS de `references/started-games/` al patrón de tres capas (engine → canvas adapter → GamePlayer). Úsalo antes de hacer jugable un juego del catálogo que hoy es mock; nunca escribe código de juego, solo la spec.
+- `/spec-impl-game <spec>` — skill propio del repo (`.claude/skills/spec-impl-game/`): igual que `/spec-impl` (busca en `specs/` y también en `specs/game-jam/<slug>/`, valida estado "Aprobado", crea rama, implementa paso a paso), pero al terminar encadena en secuencia (nunca en paralelo) los subagentes `skin-designer` y luego `mobile-porter` acotados al juego/ruta del spec. Úsalo en vez de `/spec-impl` cuando el spec registra o modifica un juego jugable.
 
 ## Agents
 
