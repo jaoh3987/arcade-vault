@@ -223,7 +223,12 @@ a {
   display: flex;
   align-items: center;
   gap: 24px;
-  padding: 14px 32px;
+  /* safe-area-inset-top: la nav es el primer elemento fijo bajo el notch en
+     dispositivos con viewportFit: "cover" (app/layout.tsx); left/right cubren
+     el caso de landscape con muescas laterales. */
+  padding: calc(14px + env(safe-area-inset-top))
+    calc(32px + env(safe-area-inset-right)) 14px
+    calc(32px + env(safe-area-inset-left));
   background: linear-gradient(
     180deg,
     rgba(10, 10, 15, 0.92),
@@ -314,9 +319,16 @@ a {
   display: none;
 }
 
-@media (max-width: 840px) {
+/* Breakpoint subido de 840 a 900px: a 840 quedaban fuera anchos de landscape
+   de teléfono muy comunes (844px iPhone 12/13, 851px Pixel 5 — ver spec 12,
+   "Limitación conocida"), donde el nav no colapsaba y desbordaba el ancho
+   horizontal en vez de solo ocupar más alto de lo ideal. Reutiliza el
+   breakpoint de 900px ya presente en el inventario de app/globals.css. */
+@media (max-width: 900px) {
   .av-nav {
-    padding: 12px 16px;
+    padding: calc(12px + env(safe-area-inset-top))
+      calc(16px + env(safe-area-inset-right)) 12px
+      calc(16px + env(safe-area-inset-left));
   }
   .av-nav .links {
     display: none;
@@ -329,6 +341,15 @@ a {
   }
   .av-nav .hamburger {
     display: inline-flex;
+    /* Objetivo táctil mínimo de 44px (WCAG 2.5.5); solo aplica aquí porque el
+       botón únicamente existe visible en este breakpoint. */
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .av-nav .logo {
+    /* El logo mide 28px de alto por su contenido; se amplía el área táctil
+       sin cambiar el tamaño visual (el flex del nav ya lo centra). */
+    min-height: 44px;
   }
 }
 
@@ -339,7 +360,12 @@ a {
   background: var(--bg-2);
   border-left: 1px solid var(--line);
   z-index: 60;
-  padding: 24px 20px;
+  /* El panel se desliza desde el borde derecho: safe-area-inset-right cubre
+     la muesca lateral en landscape, safe-area-inset-top/bottom el notch y la
+     barra de gestos. */
+  padding: calc(24px + env(safe-area-inset-top))
+    calc(20px + env(safe-area-inset-right))
+    calc(24px + env(safe-area-inset-bottom)) 20px;
   transform: translateX(100%);
   transition: transform 220ms ease;
   display: flex;
@@ -1328,7 +1354,14 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 60px 20px;
+  /* env(safe-area-inset-*) evita que la tarjeta quede debajo del notch o la
+     barra de gestos en dispositivos con viewportFit: "cover" (app/layout.tsx).
+     El padding base se conserva sumando el inset con calc(); en dispositivos
+     sin notch env() resuelve a 0 y no cambia nada. */
+  padding: calc(60px + env(safe-area-inset-top))
+    calc(20px + env(safe-area-inset-right))
+    calc(60px + env(safe-area-inset-bottom))
+    calc(20px + env(safe-area-inset-left));
 }
 .auth-card {
   width: min(440px, 100%);
@@ -1443,6 +1476,20 @@ a {
 .social .btn {
   padding: 12px;
   font-size: 9px;
+}
+
+/* Objetivo táctil mínimo de 44px (WCAG 2.5.5) para los botones del formulario
+   de login en móvil/tablet: "JUGAR COMO INVITADO" (41px), GOOGLE/GITHUB
+   (39.5-40px) y las pestañas INICIAR SESIÓN / CREAR CUENTA (38px) quedaban
+   por debajo. Se acota a max-width: 900px (mismo breakpoint ya reutilizado
+   para el colapso del nav) para no alterar el tamaño de estos botones en
+   escritorio (≥1024px sigue idéntico). */
+@media (max-width: 900px) {
+  .auth-card .btn.ghost,
+  .auth-tabs button,
+  .social .btn {
+    min-height: 44px;
+  }
 }
 
 /* ===== salón ===== */
