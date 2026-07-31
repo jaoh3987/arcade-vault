@@ -117,7 +117,7 @@ function buildLanes(level: number): Lane[] {
     const dir: 1 | -1 = row % 2 === 0 ? 1 : -1;
     lanes.push({
       row,
-      speed: randRange(1.5, 4) * levelFactor,
+      speed: randRange(2, 4) * levelFactor,
       dir,
       entities: layoutRoadEntities(),
     });
@@ -127,7 +127,7 @@ function buildLanes(level: number): Lane[] {
     const isLogLane = (row - ROW_RIVER_TOP) % 2 === 0;
     lanes.push({
       row,
-      speed: randRange(1, 3) * levelFactor,
+      speed: randRange(1, 2.5) * levelFactor,
       dir,
       entities: isLogLane ? layoutLogEntities() : layoutTurtleEntities(),
     });
