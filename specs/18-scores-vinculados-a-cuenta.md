@@ -1,6 +1,6 @@
 # SPEC 18 — Puntuaciones vinculadas a la cuenta del jugador
 
-> **Estado:** Borrador
+> **Estado:** Implementado
 > **Depende de:** SPEC 07 (Leaderboard global — tabla `scores`), SPEC 16 (Autenticación real con Supabase Auth — núcleo)
 > **Fecha:** 2026-08-02
 > **Objetivo:** Añadir `user_id` a la tabla `scores` para que las puntuaciones de un jugador autenticado queden ligadas a su cuenta (nombre no editable y protegido por RLS), manteniendo intactas las puntuaciones anónimas ya existentes y las de invitados.

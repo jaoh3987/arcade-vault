@@ -1,6 +1,6 @@
 # SPEC 17 — Inicio de sesión con Google y GitHub (OAuth)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 16 (Autenticación real con Supabase Auth — núcleo)
 > **Fecha:** 2026-08-02
 > **Objetivo:** Convertir los botones decorativos de Google y GitHub de `/login` y `/registro` en inicio de sesión real vía Supabase Auth OAuth, resolviendo el `username` del perfil para las cuentas creadas por esta vía.
@@ -76,16 +76,16 @@ Las cuentas creadas por email+contraseña (SPEC 16) se crean con `username_confi
 
 ## Acceptance criteria
 
-- [ ] Los botones de Google y GitHub en `/login` y `/registro` inician un flujo OAuth real (ya no son decorativos).
-- [ ] Completar el consentimiento de Google deja al usuario con sesión activa y lo devuelve a la app.
-- [ ] Completar el consentimiento de GitHub deja al usuario con sesión activa y lo devuelve a la app.
-- [ ] Una cuenta creada por OAuth tiene su fila en `profiles` con un `username` no nulo y `username_confirmed = false`.
-- [ ] Un usuario OAuth nuevo es redirigido a `/completar-perfil`; tras fijar su username, `username_confirmed` pasa a `true` y los logins siguientes van directo a `/biblioteca`.
-- [ ] Intentar fijar un `username` ya existente en `/completar-perfil` muestra un error y no rompe la sesión.
-- [ ] Una cuenta creada por email+contraseña (SPEC 16) tiene `username_confirmed = true` desde el registro y nunca pasa por `/completar-perfil`.
-- [ ] Un callback con `error` en la URL redirige a `/login` mostrando el mensaje, sin pantalla en blanco.
-- [ ] El login con email + contraseña de SPEC 16 sigue funcionando igual, incluida la verificación por correo.
-- [ ] `npm run lint` y `npm run build` terminan sin errores.
+- [x] Los botones de Google y GitHub en `/login` y `/registro` inician un flujo OAuth real (ya no son decorativos).
+- [x] Completar el consentimiento de Google deja al usuario con sesión activa y lo devuelve a la app.
+- [x] Completar el consentimiento de GitHub deja al usuario con sesión activa y lo devuelve a la app.
+- [x] Una cuenta creada por OAuth tiene su fila en `profiles` con un `username` no nulo y `username_confirmed = false`.
+- [x] Un usuario OAuth nuevo es redirigido a `/completar-perfil`; tras fijar su username, `username_confirmed` pasa a `true` y los logins siguientes van directo a `/biblioteca`.
+- [x] Intentar fijar un `username` ya existente en `/completar-perfil` muestra un error y no rompe la sesión.
+- [x] Una cuenta creada por email+contraseña (SPEC 16) tiene `username_confirmed = true` desde el registro y nunca pasa por `/completar-perfil`.
+- [x] Un callback con `error` en la URL redirige a `/login` mostrando el mensaje, sin pantalla en blanco.
+- [x] El login con email + contraseña de SPEC 16 sigue funcionando igual, incluida la verificación por correo.
+- [x] `npm run lint` y `npm run build` terminan sin errores.
 
 ---
 
