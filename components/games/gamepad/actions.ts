@@ -1,5 +1,5 @@
 /**
- * Vocabulario de acciones compartido por el mando táctil y los 4 motores de juego.
+ * Vocabulario de acciones compartido por el mando táctil y los 5 motores de juego.
  * Es la única fuente de verdad sobre qué acciones existen y cómo debe comportarse
  * cada botón del mando para cada juego (spec 12).
  */
@@ -54,6 +54,14 @@ export const ACTION_MAPS: Record<string, GameActionMap> = {
     b: { behavior: "off" },
   },
   serpentina: {
+    left: { behavior: "tap" },
+    right: { behavior: "tap" },
+    up: { behavior: "tap" },
+    down: { behavior: "tap" },
+    a: { behavior: "off" },
+    b: { behavior: "off" },
+  },
+  frogger: {
     left: { behavior: "tap" },
     right: { behavior: "tap" },
     up: { behavior: "tap" },

@@ -159,6 +159,8 @@ export default function GamePlayer({ game }: { game: Game }) {
       bloqueBusterCanvasRef.current?.pressAction(action, pressed);
     } else if (isSerpentina) {
       serpentinaCanvasRef.current?.pressAction(action, pressed);
+    } else if (isFrogger) {
+      froggerRef.current?.pressAction(action, pressed);
     }
   };
   const restart = () => {

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useImperativeHandle, useRef } from "react";
 import type { SkinId } from "@/lib/skins";
+import type { GameAction } from "@/components/games/gamepad/actions";
 import { getFroggerPalette, type FroggerPalette } from "./frogger-skins";
 /** Props del componente FroggerGame — ver spec 01-frogger-core.md */
 interface FroggerGameProps {
@@ -16,6 +17,7 @@ interface FroggerGameProps {
 export interface FroggerGameHandle {
   forceGameOver(): void;
   restart(): void;
+  pressAction(action: GameAction, pressed: boolean): void;
 }
 /** Callbacks que `GamePlayer` conecta al HUD React (mismo patrón que los demás juegos). */
 export type FroggerCallbacks = Pick<
@@ -210,6 +212,7 @@ export default function FroggerGame({
   >({
     forceGameOver: () => {},
     restart: () => {},
+    pressAction: () => {},
     setSkin: () => {},
   });
   useImperativeHandle(
@@ -217,6 +220,8 @@ export default function FroggerGame({
     () => ({
       forceGameOver: () => apiRef.current.forceGameOver(),
       restart: () => apiRef.current.restart(),
+      pressAction: (action, pressed) =>
+        apiRef.current.pressAction(action, pressed),
     }),
     [],
   );
@@ -314,6 +319,18 @@ export default function FroggerGame({
     /** Reasigna la paleta activa; nunca reinicia partida, posición, score, vidas ni nivel. */
     apiRef.current.setSkin = (skin: SkinId) => {
       palette = getFroggerPalette(skin);
+    };
+    /** Mando táctil: un salto por pulsación (comportamiento "tap"), igual que las flechas. */
+    apiRef.current.pressAction = (action: GameAction, pressed: boolean) => {
+      if (!pressed) return;
+      if (
+        action === "up" ||
+        action === "down" ||
+        action === "left" ||
+        action === "right"
+      ) {
+        pendingDir = action;
+      }
     };
     function checkRoadCollision(f: Frog, ls: Lane[]): boolean {
       return ls.some(
