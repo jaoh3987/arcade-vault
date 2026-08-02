@@ -104,6 +104,26 @@ export function createSnakeEngine(
   let boardW = canvas.width;
   let boardH = canvas.height;
   const cellSize = () => boardW / COLS;
+  // Las 40 líneas de la rejilla (COLS-1 verticales + ROWS-1 horizontales) solo cambian
+  // cuando cambia el tamaño del tablero (resize), nunca de un frame a otro. Reconstruir
+  // 40 `beginPath`/`moveTo`/`lineTo`/`stroke` en cada frame (hasta 60 Hz) es trabajo
+  // desperdiciado: se cachea un único `Path2D` y se re-trazan sus 40 subtrazos en un
+  // solo `ctx.stroke()`, reconstruyéndolo solo cuando `rebuildGridPath()` se invoca
+  // explícitamente (al iniciar y en cada `resize()`).
+  let gridPath: Path2D | null = null;
+  function rebuildGridPath() {
+    const size = cellSize();
+    const path = new Path2D();
+    for (let c = 1; c < COLS; c++) {
+      path.moveTo(c * size, 0);
+      path.lineTo(c * size, ROWS * size);
+    }
+    for (let r = 1; r < ROWS; r++) {
+      path.moveTo(0, r * size);
+      path.lineTo(COLS * size, r * size);
+    }
+    gridPath = path;
+  }
   // ── Carga del spritesheet (aislada por instancia, sin globals de módulo) ──
   let fruitImg: HTMLImageElement | null = null;
   let imgLoaded = false;
@@ -146,6 +166,7 @@ export function createSnakeEngine(
     if (gameOver || paused === value) return;
     paused = value;
     callbacks.onPauseChange(paused);
+    if (!paused) ensureLoopRunning();
   }
   /** Celdas de la grilla no ocupadas por la serpiente, para elegir el spawn de comida. */
   function freeCells(): Cell[] {
@@ -193,6 +214,7 @@ export function createSnakeEngine(
     foodsEaten = 0;
     callbacks.onLivesChange(1);
     spawnFood();
+    ensureLoopRunning();
   }
   /**
    * Avanza la serpiente una celda. La dirección efectiva se toma de la cola de entrada
@@ -257,21 +279,10 @@ export function createSnakeEngine(
   window.addEventListener("keydown", onKeyDown);
   // ── Dibujado ──
   function drawGrid() {
-    const size = cellSize();
+    if (!gridPath) rebuildGridPath();
     ctx.strokeStyle = GRID_LINE_COLOR;
     ctx.lineWidth = 0.5;
-    for (let c = 1; c < COLS; c++) {
-      ctx.beginPath();
-      ctx.moveTo(c * size, 0);
-      ctx.lineTo(c * size, ROWS * size);
-      ctx.stroke();
-    }
-    for (let r = 1; r < ROWS; r++) {
-      ctx.beginPath();
-      ctx.moveTo(0, r * size);
-      ctx.lineTo(COLS * size, r * size);
-      ctx.stroke();
-    }
+    ctx.stroke(gridPath!);
   }
   function drawSnake() {
     const size = cellSize();
@@ -300,7 +311,8 @@ export function createSnakeEngine(
     ctx.drawImage(fruitImg, rect.x, rect.y, rect.w, rect.h, dx, dy, dw, dh);
   }
   function draw() {
-    ctx.clearRect(0, 0, boardW, boardH);
+    // `fillRect` de abajo ya cubre el canvas entero con el color de fondo, así que el
+    // `clearRect` previo es trabajo redundante (limpiar para luego repintar por completo).
     ctx.fillStyle = BOARD_BG_COLOR;
     ctx.fillRect(0, 0, boardW, boardH);
     drawGrid();
@@ -312,8 +324,13 @@ export function createSnakeEngine(
   let lastTime: number | null = null;
   let started = false;
   let destroyed = false;
+  /**
+   * Mientras `paused` o `gameOver`, la escena no cambia (nada que recalcular ni redibujar),
+   * así que el loop deja de encolarse a sí mismo tras dibujar ese último frame en vez de
+   * seguir corriendo `draw()` en cada `requestAnimationFrame` sin necesidad. `setPaused(false)`
+   * y `restart()` lo vuelven a encolar vía `ensureLoopRunning()`.
+   */
   function loop(ts: number) {
-    rafId = requestAnimationFrame(loop);
     const dt = lastTime === null ? 0 : ts - lastTime;
     lastTime = ts;
     if (!paused && !gameOver) {
@@ -325,12 +342,24 @@ export function createSnakeEngine(
       }
     }
     draw();
+    if (!paused && !gameOver) {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      rafId = null;
+    }
+  }
+  function ensureLoopRunning() {
+    if (rafId === null && started && !destroyed && !paused && !gameOver) {
+      // `lastTime = null` evita que el próximo `dt` incluya el tiempo que estuvo detenido.
+      lastTime = null;
+      rafId = requestAnimationFrame(loop);
+    }
   }
   function start() {
     if (destroyed || started) return;
     started = true;
+    // `initGame()` deja el loop encolado vía `ensureLoopRunning()`.
     initGame();
-    rafId = requestAnimationFrame(loop);
   }
   if (imgLoaded) start();
   return {
@@ -346,6 +375,9 @@ export function createSnakeEngine(
     resize(width: number, height: number) {
       boardW = width;
       boardH = height;
+      // El tamaño de celda cambió: el `Path2D` cacheado de la rejilla quedaría con las
+      // coordenadas viejas si no se reconstruye aquí.
+      rebuildGridPath();
       draw();
     },
     pressAction(action: GameAction, isPressed: boolean) {

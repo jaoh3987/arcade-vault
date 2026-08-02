@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Game } from "@/lib/data";
-import { useAvUser } from "@/lib/av-user";
+import { useSessionUser } from "@/lib/supabase/auth";
 import { useGameSkin, setGameSkin } from "@/lib/skins";
 import { createClient } from "@/lib/supabase/client";
 import { saveScore as saveScoreRemote } from "@/lib/scores";
@@ -35,7 +35,7 @@ import {
 } from "@/components/games/gamepad/actions";
 export default function GamePlayer({ game }: { game: Game }) {
   const router = useRouter();
-  const avUser = useAvUser();
+  const sessionUser = useSessionUser();
   const skin = useGameSkin(game.id);
   const isAsteroides = game.id === "asteroides";
   const isCaida = game.id === "caida";
@@ -50,7 +50,7 @@ export default function GamePlayer({ game }: { game: Game }) {
   const [over, setOver] = useState(false);
   const [customName, setCustomName] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const name = customName ?? avUser?.name ?? "INVITADO";
+  const name = customName ?? sessionUser?.username ?? "INVITADO";
   const canvasRef = useRef<AsteroidsCanvasHandle>(null);
   const caidaCanvasRef = useRef<TetrisCanvasHandle>(null);
   const bloqueBusterCanvasRef = useRef<ArkanoidCanvasHandle>(null);
@@ -159,6 +159,8 @@ export default function GamePlayer({ game }: { game: Game }) {
       bloqueBusterCanvasRef.current?.pressAction(action, pressed);
     } else if (isSerpentina) {
       serpentinaCanvasRef.current?.pressAction(action, pressed);
+    } else if (isFrogger) {
+      froggerRef.current?.pressAction(action, pressed);
     }
   };
   const restart = () => {
@@ -180,7 +182,13 @@ export default function GamePlayer({ game }: { game: Game }) {
     }
   };
   const handleSaveScore = () => {
-    saveScoreRemote(createClient(), game.id, name, score)
+    saveScoreRemote(
+      createClient(),
+      game.id,
+      name,
+      score,
+      sessionUser?.id ?? null,
+    )
       .then(() => setSaved(true))
       .catch(() => {
         // el error queda silenciado; el usuario puede reintentar el guardado
@@ -332,13 +340,17 @@ export default function GamePlayer({ game }: { game: Game }) {
             <div className="final">{score.toLocaleString("es-ES")}</div>
             {!saved ? (
               <div className="input-row">
-                <input
-                  value={name}
-                  onChange={(e) =>
-                    setCustomName(e.target.value.toUpperCase().slice(0, 10))
-                  }
-                  placeholder="TUS INICIALES"
-                />
+                {sessionUser ? (
+                  <input value={name} readOnly />
+                ) : (
+                  <input
+                    value={name}
+                    onChange={(e) =>
+                      setCustomName(e.target.value.toUpperCase().slice(0, 10))
+                    }
+                    placeholder="TUS INICIALES"
+                  />
+                )}
                 <button className="btn yellow" onClick={handleSaveScore}>
                   GUARDAR PUNTUACIÓN
                 </button>

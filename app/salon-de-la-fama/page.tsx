@@ -24,6 +24,7 @@ export default function HallOfFame() {
           name: r.name,
           score: r.score,
           date: formatScoreDate(r.createdAt),
+          userId: r.userId,
         })),
       );
     });
@@ -71,7 +72,12 @@ export default function HallOfFame() {
             <div className="podium">
               <div className="podium-slot silver">
                 <div className="rank-num">02</div>
-                <div className="name">{rows[1].name}</div>
+                <div className="name">
+                  {rows[1].userId ? (
+                    <span style={{ color: "var(--cyan)" }}>◆ </span>
+                  ) : null}
+                  {rows[1].name}
+                </div>
                 <div className="score">
                   {rows[1].score.toLocaleString("es-ES")}
                 </div>
@@ -94,7 +100,12 @@ export default function HallOfFame() {
                 >
                   01
                 </div>
-                <div className="name">{rows[0].name}</div>
+                <div className="name">
+                  {rows[0].userId ? (
+                    <span style={{ color: "var(--cyan)" }}>◆ </span>
+                  ) : null}
+                  {rows[0].name}
+                </div>
                 <div className="score" style={{ fontSize: 20 }}>
                   {rows[0].score.toLocaleString("es-ES")}
                 </div>
@@ -102,7 +113,12 @@ export default function HallOfFame() {
               </div>
               <div className="podium-slot bronze">
                 <div className="rank-num">03</div>
-                <div className="name">{rows[2].name}</div>
+                <div className="name">
+                  {rows[2].userId ? (
+                    <span style={{ color: "var(--cyan)" }}>◆ </span>
+                  ) : null}
+                  {rows[2].name}
+                </div>
                 <div className="score">
                   {rows[2].score.toLocaleString("es-ES")}
                 </div>
@@ -133,7 +149,17 @@ export default function HallOfFame() {
                 style={{ animationDelay: `${i * 50}ms` }}
               >
                 <div className="rk">#{String(r.rank).padStart(2, "0")}</div>
-                <div className="pl">{r.name}</div>
+                <div className="pl">
+                  {r.userId ? (
+                    <span
+                      title="Cuenta verificada"
+                      style={{ color: "var(--cyan)", marginRight: 4 }}
+                    >
+                      ◆
+                    </span>
+                  ) : null}
+                  {r.name}
+                </div>
                 <div className="sc">{r.score.toLocaleString("es-ES")}</div>
                 <div className="dt">{r.date}</div>
               </div>

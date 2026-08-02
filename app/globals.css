@@ -319,6 +319,57 @@ a {
   display: none;
 }
 
+/* ===== account menu (nav, escritorio) =====
+   Mismo patrón que .skin-picker (listbox propio en vez de un popup nativo:
+   Chromium en Windows ignora el fondo oscuro de <select>/popups nativos, y
+   esta app es dark-only). `.account-menu` hereda `.av-nav .auth-btn` (margen
+   y el display:none del breakpoint móvil) al llevar ambas clases. */
+.account-menu {
+  position: relative;
+}
+.account-menu-trigger {
+  gap: 6px;
+}
+.account-menu-caret {
+  font-size: 9px;
+}
+.account-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  min-width: 200px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+  padding: 10px 0;
+}
+.account-menu-email {
+  padding: 4px 14px 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed var(--line-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+  word-break: break-all;
+}
+.account-menu-signout {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  font-family: var(--pixel);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--magenta);
+  cursor: pointer;
+}
+.account-menu-signout:hover {
+  background: var(--bg-3);
+}
+
 /* Breakpoint subido de 840 a 900px: a 840 quedaban fuera anchos de landscape
    de teléfono muy comunes (844px iPhone 12/13, 851px Pixel 5 — ver spec 12,
    "Limitación conocida"), donde el nav no colapsaba y desbordaba el ancho
@@ -384,6 +435,22 @@ a {
 }
 .av-mobile-panel a.active {
   color: var(--cyan);
+}
+.av-mobile-panel .panel-signout {
+  padding: 14px 12px;
+  font-family: var(--pixel);
+  font-size: 11px;
+  color: var(--magenta);
+  border-bottom: 1px dashed var(--line-2);
+  background: transparent;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  text-align: left;
+  cursor: pointer;
+  /* Objetivo táctil mínimo de 44px (WCAG 2.5.5), igual que el resto de
+     controles del panel móvil. */
+  min-height: 44px;
 }
 .av-mobile-backdrop {
   position: fixed;
@@ -778,61 +845,6 @@ a {
   filter: drop-shadow(0 0 6px rgba(0, 255, 136, 0.6));
 }
 
-.cover-glot {
-  background: radial-gradient(circle at 50% 50%, #1a002a, #0a0a18);
-}
-.cover-glot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 30% 50%, var(--yellow) 0 38px, transparent 39px),
-    radial-gradient(circle at 30% 50%, transparent 0 0, transparent 28px),
-    radial-gradient(circle at 70% 50%, var(--magenta) 0 6px, transparent 7px),
-    radial-gradient(circle at 82% 50%, var(--cyan) 0 6px, transparent 7px);
-  clip-path: polygon(
-    0 0,
-    30% 0,
-    30% 50%,
-    100% 30%,
-    100% 70%,
-    30% 50%,
-    30% 100%,
-    0 100%
-  );
-  filter: drop-shadow(0 0 8px rgba(245, 255, 0, 0.5));
-}
-.cover-glot::before {
-  content: "•••";
-  position: absolute;
-  left: 55%;
-  top: 47%;
-  color: var(--cyan);
-  letter-spacing: 6px;
-  font-size: 18px;
-  text-shadow: 0 0 6px var(--cyan);
-}
-
-.cover-invaders {
-  background: linear-gradient(180deg, #001a3a, #0a0a18);
-}
-.cover-invaders::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 20% 30%, var(--green) 0 5px, transparent 6px),
-    radial-gradient(circle at 40% 30%, var(--green) 0 5px, transparent 6px),
-    radial-gradient(circle at 60% 30%, var(--green) 0 5px, transparent 6px),
-    radial-gradient(circle at 80% 30%, var(--green) 0 5px, transparent 6px),
-    radial-gradient(circle at 20% 50%, var(--magenta) 0 5px, transparent 6px),
-    radial-gradient(circle at 40% 50%, var(--magenta) 0 5px, transparent 6px),
-    radial-gradient(circle at 60% 50%, var(--magenta) 0 5px, transparent 6px),
-    radial-gradient(circle at 80% 50%, var(--magenta) 0 5px, transparent 6px),
-    radial-gradient(circle at 50% 80%, var(--cyan) 0 8px, transparent 9px);
-  filter: drop-shadow(0 0 6px rgba(0, 255, 136, 0.6));
-}
-
 .cover-asteroides {
   background: radial-gradient(circle at 50% 50%, #0a0a30, #000);
 }
@@ -858,23 +870,6 @@ a {
   text-shadow: 0 0 8px var(--yellow);
 }
 
-.cover-rana {
-  background: linear-gradient(180deg, #001f2a, #0a0a18);
-}
-.cover-rana::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(0, 245, 255, 0.18) 0 20px,
-      transparent 20px 40px
-    ),
-    radial-gradient(circle at 50% 55%, var(--green) 0 14px, transparent 15px);
-  filter: drop-shadow(0 0 8px rgba(0, 255, 136, 0.5));
-}
-
 .cover-frogger {
   background: linear-gradient(180deg, #001f2a, #0a0a18);
 }
@@ -890,22 +885,6 @@ a {
     ),
     radial-gradient(circle at 50% 55%, var(--green) 0 14px, transparent 15px);
   filter: drop-shadow(0 0 8px rgba(0, 255, 136, 0.5));
-}
-
-.cover-duelo {
-  background: #0a0a18;
-}
-.cover-duelo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    repeating-linear-gradient(0deg, var(--ink) 0 10px, transparent 10px 20px)
-      50% 0/2px 100% no-repeat,
-    linear-gradient(var(--cyan), var(--cyan)) 6% 35%/6px 30% no-repeat,
-    linear-gradient(var(--magenta), var(--magenta)) 88% 35%/6px 30% no-repeat,
-    radial-gradient(circle at 60% 60%, var(--yellow) 0 5px, transparent 6px);
-  filter: drop-shadow(0 0 6px rgba(0, 245, 255, 0.4));
 }
 
 /* ===== detail screen ===== */

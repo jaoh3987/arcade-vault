@@ -77,4 +77,5 @@ export interface ScoreRow {
   name: string;
   score: number;
   date: string; // dd/mm/aaaa
+  userId: string | null; // null = invitado o puntuación histórica
 }
