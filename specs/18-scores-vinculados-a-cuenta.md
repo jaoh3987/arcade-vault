@@ -93,16 +93,16 @@ export async function saveScore(
 
 ## Acceptance criteria
 
-- [ ] La tabla `scores` tiene la columna `user_id uuid` con FK a `auth.users(id)` y RLS activo.
-- [ ] Guardar una puntuación con sesión activa crea una fila con `user_id` igual al id del usuario y `name` igual a su `username`.
-- [ ] Con sesión activa, el campo de nombre al guardar puntuación es de solo lectura y muestra el `username` del perfil.
-- [ ] Guardar una puntuación sin sesión sigue funcionando: campo editable y fila con `user_id = null`.
-- [ ] Un cliente no puede insertar una puntuación con un `user_id` distinto al suyo (RLS lo rechaza).
-- [ ] Las puntuaciones existentes antes de esta spec siguen visibles en los leaderboards, con `user_id = null`.
-- [ ] `/juegos/[id]` y `/salon-de-la-fama` muestran un distintivo solo en las filas con `user_id` no nulo.
-- [ ] `ScoreEntry` incluye `userId: string | null` y ningún llamador de `saveScore`/`getTopScores` queda sin actualizar.
-- [ ] Ningún `engine.ts` de los juegos se modifica.
-- [ ] `npm run lint` y `npm run build` terminan sin errores.
+- [x] La tabla `scores` tiene la columna `user_id uuid` con FK a `auth.users(id)` y RLS activo.
+- [x] Guardar una puntuación con sesión activa crea una fila con `user_id` igual al id del usuario y `name` igual a su `username`.
+- [x] Con sesión activa, el campo de nombre al guardar puntuación es de solo lectura y muestra el `username` del perfil.
+- [x] Guardar una puntuación sin sesión sigue funcionando: campo editable y fila con `user_id = null`.
+- [x] Un cliente no puede insertar una puntuación con un `user_id` distinto al suyo (RLS lo rechaza).
+- [x] Las puntuaciones existentes antes de esta spec siguen visibles en los leaderboards, con `user_id = null`.
+- [x] `/juegos/[id]` y `/salon-de-la-fama` muestran un distintivo solo en las filas con `user_id` no nulo.
+- [x] `ScoreEntry` incluye `userId: string | null` y ningún llamador de `saveScore`/`getTopScores` queda sin actualizar.
+- [x] Ningún `engine.ts` de los juegos se modifica.
+- [x] `npm run lint` y `npm run build` terminan sin errores.
 
 ---
 

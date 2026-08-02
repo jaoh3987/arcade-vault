@@ -182,7 +182,13 @@ export default function GamePlayer({ game }: { game: Game }) {
     }
   };
   const handleSaveScore = () => {
-    saveScoreRemote(createClient(), game.id, name, score)
+    saveScoreRemote(
+      createClient(),
+      game.id,
+      name,
+      score,
+      sessionUser?.id ?? null,
+    )
       .then(() => setSaved(true))
       .catch(() => {
         // el error queda silenciado; el usuario puede reintentar el guardado
@@ -334,13 +340,17 @@ export default function GamePlayer({ game }: { game: Game }) {
             <div className="final">{score.toLocaleString("es-ES")}</div>
             {!saved ? (
               <div className="input-row">
-                <input
-                  value={name}
-                  onChange={(e) =>
-                    setCustomName(e.target.value.toUpperCase().slice(0, 10))
-                  }
-                  placeholder="TUS INICIALES"
-                />
+                {sessionUser ? (
+                  <input value={name} readOnly />
+                ) : (
+                  <input
+                    value={name}
+                    onChange={(e) =>
+                      setCustomName(e.target.value.toUpperCase().slice(0, 10))
+                    }
+                    placeholder="TUS INICIALES"
+                  />
+                )}
                 <button className="btn yellow" onClick={handleSaveScore}>
                   GUARDAR PUNTUACIÓN
                 </button>

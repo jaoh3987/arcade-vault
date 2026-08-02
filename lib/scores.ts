@@ -4,17 +4,19 @@ export interface ScoreEntry {
   name: string;
   score: number;
   createdAt: string; // ISO
+  userId: string | null; // null = invitado o puntuación histórica
 }
-/** Inserta una puntuación anónima para un juego en la tabla `scores`. */
+/** Inserta una puntuación para un juego en la tabla `scores`, vinculada a una cuenta si `userId` no es null. */
 export async function saveScore(
   client: SupabaseClient,
   gameId: string,
   name: string,
   score: number,
+  userId: string | null,
 ): Promise<void> {
   const { error } = await client
     .from("scores")
-    .insert({ game_id: gameId, name, score });
+    .insert({ game_id: gameId, name, score, user_id: userId });
   if (error) throw error;
 }
 /** Trae el top N de puntuaciones de un juego, ordenadas por score descendente. */
@@ -32,7 +34,7 @@ export async function getTopScores(
 ): Promise<ScoreEntry[]> {
   const { data, error } = await client
     .from("scores")
-    .select("name, score, created_at")
+    .select("name, score, created_at, user_id")
     .eq("game_id", gameId)
     .order("score", { ascending: false })
     .limit(limit);
@@ -41,5 +43,6 @@ export async function getTopScores(
     name: row.name,
     score: row.score,
     createdAt: row.created_at,
+    userId: row.user_id,
   }));
 }

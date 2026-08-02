@@ -17,6 +17,7 @@ export default async function GameDetail({
       name: r.name,
       score: r.score,
       date: formatScoreDate(r.createdAt),
+      userId: r.userId,
     }),
   );
   return (
@@ -87,6 +88,14 @@ export default async function GameDetail({
             >
               <div className="rk">#{String(r.rank).padStart(2, "0")}</div>
               <div className="pl">
+                {r.userId ? (
+                  <span
+                    title="Cuenta verificada"
+                    style={{ color: "var(--cyan)", marginRight: 4 }}
+                  >
+                    ◆
+                  </span>
+                ) : null}
                 {r.name}
                 <div
                   style={{
