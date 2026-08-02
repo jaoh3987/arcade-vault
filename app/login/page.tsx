@@ -1,20 +1,51 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { setAvUser } from "@/lib/av-user";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
 export default function Login() {
   const router = useRouter();
-  const [tab, setTab] = useState<"in" | "up">("in");
-  const [user, setUser] = useState("");
-  const [pass, setPass] = useState("");
   const [email, setEmail] = useState("");
-  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+  const [pass, setPass] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [unverified, setUnverified] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resent, setResent] = useState(false);
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setAvUser({ name: (user || "PLAYER1").toUpperCase().slice(0, 10) });
+    setError(null);
+    setUnverified(false);
+    setResent(false);
+    setSending(true);
+    const supabase = createClient();
+    const { error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password: pass,
+    });
+    setSending(false);
+    if (signInError) {
+      if (signInError.code === "email_not_confirmed") {
+        setUnverified(true);
+        setError("Debes confirmar tu correo antes de iniciar sesión.");
+      } else {
+        setError("Correo o contraseña incorrectos.");
+      }
+      return;
+    }
     router.push("/biblioteca");
   };
+  const resendVerification = async () => {
+    setResending(true);
+    const supabase = createClient();
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email,
+    });
+    setResending(false);
+    if (!resendError) setResent(true);
+  };
   const playAsGuest = () => {
-    setAvUser(null);
     router.push("/biblioteca");
   };
   return (
@@ -23,38 +54,83 @@ export default function Login() {
         <div className="auth-header">
           <div className="mark" />
           <h2 className="neon-cyan">ARCADE VAULT</h2>
-          <div className="mono" style={{ fontSize: 11, color: "var(--ink-faint)", letterSpacing: "0.16em", marginTop: 6 }}>
+          <div
+            className="mono"
+            style={{
+              fontSize: 11,
+              color: "var(--ink-faint)",
+              letterSpacing: "0.16em",
+              marginTop: 6,
+            }}
+          >
             ACCESO AL SISTEMA · v2.6
           </div>
         </div>
-        <div className="auth-tabs">
-          <button className={tab === "in" ? "on" : ""} onClick={() => setTab("in")}>
-            INICIAR SESIÓN
-          </button>
-          <button className={tab === "up" ? "on" : ""} onClick={() => setTab("up")}>
-            CREAR CUENTA
-          </button>
-        </div>
         <form onSubmit={submit}>
           <div className="field">
-            <label>Usuario</label>
-            <input value={user} onChange={(e) => setUser(e.target.value)} placeholder="px_kai" />
+            <label>Correo electrónico</label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="jugador@vault.gg"
+            />
           </div>
-          {tab === "up" && (
-            <div className="field slide-in">
-              <label>Correo electrónico</label>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="jugador@vault.gg" />
-            </div>
-          )}
           <div className="field">
             <label>Contraseña</label>
-            <input type="password" value={pass} onChange={(e) => setPass(e.target.value)} placeholder="••••••••" />
+            <input
+              type="password"
+              value={pass}
+              onChange={(e) => setPass(e.target.value)}
+              placeholder="••••••••"
+            />
           </div>
-          <button className="btn lg" type="submit" style={{ width: "100%", marginTop: 8 }}>
-            {tab === "in" ? "ENTRAR AL VAULT" : "CREAR Y JUGAR"}
+          <div style={{ textAlign: "right", marginTop: -4, marginBottom: 8 }}>
+            <Link
+              href="/login/recuperar"
+              className="mono"
+              style={{ fontSize: 11, color: "var(--ink-faint)" }}
+            >
+              ¿OLVIDASTE TU CONTRASEÑA?
+            </Link>
+          </div>
+          <button
+            className="btn lg"
+            type="submit"
+            style={{ width: "100%", marginTop: 8 }}
+            disabled={sending}
+          >
+            {sending ? "ENTRANDO…" : "ENTRAR AL VAULT"}
           </button>
+          {error && (
+            <div
+              className="mono"
+              style={{ color: "var(--magenta)", fontSize: 12, marginTop: 12 }}
+            >
+              [FAIL] {error}
+            </div>
+          )}
+          {unverified && (
+            <button
+              className="btn ghost"
+              type="button"
+              style={{ width: "100%", marginTop: 10 }}
+              onClick={resendVerification}
+              disabled={resending || resent}
+            >
+              {resent
+                ? "CORREO REENVIADO"
+                : resending
+                  ? "REENVIANDO…"
+                  : "REENVIAR CORREO DE VERIFICACIÓN"}
+            </button>
+          )}
         </form>
-        <button className="btn ghost" style={{ width: "100%", marginTop: 10 }} onClick={playAsGuest}>
+        <button
+          className="btn ghost"
+          style={{ width: "100%", marginTop: 10 }}
+          onClick={playAsGuest}
+        >
           JUGAR COMO INVITADO
         </button>
         <div className="auth-divider">O CONTINÚA CON</div>
@@ -66,8 +142,16 @@ export default function Login() {
             ▣ GITHUB
           </button>
         </div>
-        <div style={{ marginTop: 18, textAlign: "center", fontSize: 11, color: "var(--ink-faint)", letterSpacing: "0.1em" }}>
-          AL ENTRAR ACEPTAS LOS TÉRMINOS DEL SALÓN ARCADE
+        <div
+          style={{
+            marginTop: 18,
+            textAlign: "center",
+            fontSize: 11,
+            color: "var(--ink-faint)",
+            letterSpacing: "0.1em",
+          }}
+        >
+          ¿NO TIENES CUENTA? <Link href="/registro">CREAR CUENTA</Link>
         </div>
       </div>
     </div>
