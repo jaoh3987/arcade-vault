@@ -1,6 +1,6 @@
 # SPEC 16 — Autenticación real con Supabase Auth (núcleo)
 
-> **Estado:** aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 05 (Supabase — conexión base), SPEC 07 (Leaderboard global — tabla `scores`, que sigue guardando `name` como string en este spec)
 > **Fecha:** 2026-08-02
 > **Objetivo:** Reemplazar el login mock basado en `localStorage` (`lib/av-user.ts`) por autenticación real con Supabase Auth (email + contraseña, verificación por correo obligatoria, recuperación de contraseña y sesión persistente vía middleware), con pantallas dedicadas `/login` y `/registro` y un `username` propio en una tabla `profiles`.
@@ -20,7 +20,7 @@
 - **Tabla `profiles`** en Supabase: `user_id uuid` (PK, FK a `auth.users.id`), `username text unique`, `created_at timestamptz default now()`. Trigger `on_auth_user_created` (`AFTER INSERT ON auth.users`) que inserta la fila en `profiles` leyendo `username` de `raw_user_meta_data`. RLS: cada usuario puede leer/actualizar solo su propia fila; lectura pública de `username` (necesaria para futuros usos del leaderboard en SPEC C).
 - **`middleware.ts`** en la raíz del proyecto: refresca la sesión de Supabase (`supabase.auth.getUser()`) en cada request siguiendo el patrón estándar de `@supabase/ssr`.
 - **Nuevo hook de sesión** (reemplaza `lib/av-user.ts`): expone el usuario autenticado (con su `username` de `profiles`) vía `onAuthStateChange` de Supabase en el cliente. Todo lo que hoy usa `useAvUser`/`setAvUser` se migra:
-  - `components/nav.tsx`: muestra el `username` si hay sesión; el botón de salir llama a `supabase.auth.signOut()`.
+  - `components/nav.tsx`: muestra el `username` si hay sesión mediante un menú de cuenta (`components/account-menu.tsx`, mismo patrón de listbox propio que `SkinPicker` — un popup nativo no respeta el tema oscuro en Chromium/Windows) que despliega el email de la cuenta y la opción "CERRAR SESIÓN" (llama a `supabase.auth.signOut()`). En el panel móvil, la fila que antes enlazaba a "Cuenta" pasa a ser un botón "`{username}` · Cerrar sesión" con el mismo `signOut()`.
   - `components/game-player.tsx`: prellena el campo de nombre al guardar el score con el `username` del perfil si hay sesión (sigue guardando `name` como string suelto en `scores`, sin `user_id` — eso es SPEC C).
   - `app/login/page.tsx`: ya no usa `setAvUser` para "loguear"; usa las llamadas reales de Supabase Auth.
 - **Eliminar `lib/av-user.ts`** una vez migrados todos sus consumidores.
@@ -132,6 +132,8 @@ Se obtiene combinando `supabase.auth.onAuthStateChange` (para el `id`/`email`) c
 - [ ] El botón "JUGAR COMO INVITADO" en `/login` sigue navegando a `/biblioteca` sin requerir cuenta.
 - [ ] `/login/recuperar` envía el correo de recuperación; el enlace del correo lleva a `/login/restablecer`, donde definir una nueva contraseña permite loguearse con ella después.
 - [ ] Tras iniciar sesión, `components/nav.tsx` muestra el `username` del perfil (no el email) y el botón de salir cierra la sesión real (`supabase.auth.signOut`).
+- [ ] El menú de cuenta de escritorio (`components/account-menu.tsx`) se abre al hacer clic en el `username`, muestra el email de la cuenta activa y una opción "CERRAR SESIÓN"; se cierra con un clic fuera o con Escape sin cerrar la sesión.
+- [ ] En el panel de menú móvil, con sesión activa aparece un botón "`{username}` · Cerrar sesión" (en vez del enlace "Cuenta" a `/login`) que cierra la sesión real.
 - [ ] Al guardar un score en `components/game-player.tsx` con sesión activa, el campo de nombre aparece prellenado con el `username` del perfil; sin sesión, el campo queda vacío como hoy.
 - [ ] Recargar cualquier ruta con sesión activa no cierra la sesión (confirma que `middleware.ts` refresca la cookie correctamente).
 - [ ] `lib/av-user.ts` ya no existe en el repo y no queda ningún import roto.
@@ -152,6 +154,7 @@ Se obtiene combinando `supabase.auth.onAuthStateChange` (para el `id`/`email`) c
 - **Sí: mantener el botón "Jugar como invitado"** — el modo sin cuenta sigue existiendo (ninguna ruta exige login en este spec); el botón es solo un atajo de navegación.
 - **No: exigir login para jugar o para cualquier otra ruta** — el usuario no pidió cambiar el acceso público de la app, solo agregar autenticación real.
 - **Sí: eliminar `lib/av-user.ts` por completo** en vez de dejarlo en paralelo — el usuario confirmó reemplazo total, no convivencia con el mock.
+- **Sí: menú de cuenta propio (`components/account-menu.tsx`) en vez de un botón que cierra sesión directamente** — el botón `{username} ▾` inicial invitaba a un clic pero cerraba la sesión sin confirmación ni contexto; se detectó al probar el flujo en navegador. Reutiliza el patrón de `components/skin-picker.tsx` (listbox propio con cierre por clic-fuera/Escape) por el mismo motivo: los popups nativos de Chromium en Windows ignoran el tema oscuro de esta app dark-only.
 
 ---
 

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useSessionUser } from "@/lib/supabase/auth";
 import { createClient } from "@/lib/supabase/client";
+import AccountMenu from "@/components/account-menu";
 export default function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -55,9 +56,11 @@ export default function Nav() {
           <span>CRÉDITOS · 03</span>
         </div>
         {user ? (
-          <button className="btn ghost auth-btn" onClick={handleSignOut}>
-            {user.username} ▾
-          </button>
+          <AccountMenu
+            username={user.username}
+            email={user.email}
+            onSignOut={handleSignOut}
+          />
         ) : (
           <Link href="/login" className="btn auth-btn">
             Iniciar Sesión
@@ -110,13 +113,23 @@ export default function Nav() {
         >
           Acerca de
         </Link>
-        <Link
-          href="/login"
-          className={pathname === "/login" ? "active" : ""}
-          onClick={close}
-        >
-          {user ? "Cuenta" : "Iniciar Sesión"}
-        </Link>
+        {user ? (
+          <button
+            type="button"
+            className="panel-signout"
+            onClick={handleSignOut}
+          >
+            {user.username} · Cerrar sesión
+          </button>
+        ) : (
+          <Link
+            href="/login"
+            className={pathname === "/login" ? "active" : ""}
+            onClick={close}
+          >
+            Iniciar Sesión
+          </Link>
+        )}
         <div style={{ flex: 1 }} />
         <div
           className="pixel"
