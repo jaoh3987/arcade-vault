@@ -148,6 +148,27 @@ export function createTetrisEngine(
   let gameOver = false;
   let dropAccum = 0;
   let dropInterval = 1000;
+  // Path2D de las líneas de la grilla, cacheado en vez de reconstruido cada
+  // frame: `draw()` corre a 60/s pero la grilla solo cambia de tamaño en
+  // resize(), así que reconstruir 30 subpaths (moveTo/lineTo) por frame era
+  // trabajo redundante — se reconstruye una sola vez por tamaño de bloque.
+  let gridPath: Path2D | null = null;
+  let gridPathBlockSize = 0;
+  function getGridPath(size: number): Path2D {
+    if (!gridPath || gridPathBlockSize !== size) {
+      gridPath = new Path2D();
+      for (let c = 1; c < COLS; c++) {
+        gridPath.moveTo(c * size, 0);
+        gridPath.lineTo(c * size, ROWS * size);
+      }
+      for (let r = 1; r < ROWS; r++) {
+        gridPath.moveTo(0, r * size);
+        gridPath.lineTo(COLS * size, r * size);
+      }
+      gridPathBlockSize = size;
+    }
+    return gridPath;
+  }
   function setScore(value: number) {
     score = value;
     callbacks.onScoreChange(score);
@@ -265,25 +286,16 @@ export function createTetrisEngine(
     const size = block();
     ctx.strokeStyle = GRID_LINE_COLOR;
     ctx.lineWidth = 0.5;
-    for (let c = 1; c < COLS; c++) {
-      ctx.beginPath();
-      ctx.moveTo(c * size, 0);
-      ctx.lineTo(c * size, ROWS * size);
-      ctx.stroke();
-    }
-    for (let r = 1; r < ROWS; r++) {
-      ctx.beginPath();
-      ctx.moveTo(0, r * size);
-      ctx.lineTo(COLS * size, r * size);
-      ctx.stroke();
-    }
+    ctx.stroke(getGridPath(size));
   }
   function draw() {
     const size = block();
-    ctx.clearRect(0, 0, boardW, boardH);
     // Fondo sólido del tablero: en el original (`--canvas-bg`) delimita
     // visualmente los bordes del tablero frente al fondo de la página; sin él,
     // las celdas vacías del borde se confunden con el letterbox circundante.
+    // Este fillRect ya cubre el canvas entero, así que el clearRect() previo
+    // (que existía antes de este fillRect) era trabajo redundante: se limpiaba
+    // el bitmap para inmediatamente sobrescribirlo por completo.
     ctx.fillStyle = BOARD_BG_COLOR;
     ctx.fillRect(0, 0, boardW, boardH);
     drawGrid();

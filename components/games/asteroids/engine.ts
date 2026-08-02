@@ -77,10 +77,32 @@ function computePhysics(scale: number): Physics {
   };
 }
 const wrap = (v: number, max: number) => ((v % max) + max) % max;
-const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
-  Math.hypot(a.x - b.x, a.y - b.y);
+// Distancia al cuadrado: mismo resultado de comparación que `dist(a, b) < r`
+// escrito como `distSq(a, b) < r * r`, pero sin la raíz cuadrada de Math.hypot.
+// Usado en los chequeos de colisión del hot loop (bullet↔asteroid,
+// ship↔asteroid, ship↔powerUp), donde solo importa el orden relativo a un
+// radio, nunca la distancia real.
+const distSq = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return dx * dx + dy * dy;
+};
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 const randInt = (min: number, max: number) => Math.floor(rand(min, max + 1));
+/**
+ * Compacta un array in-place descartando las entidades con `dead === true`,
+ * en vez de `arr = arr.filter(...)` (que reasigna un array nuevo cada frame).
+ * Evita una asignación + recolección de basura por frame y por lista de
+ * entidades (bullets, particles, powerUps, asteroids); el resultado final es
+ * idéntico al de `filter`, solo cambia cómo se llega a él.
+ */
+function compactAlive<T extends { dead: boolean }>(arr: T[]): void {
+  let write = 0;
+  for (let read = 0; read < arr.length; read++) {
+    if (!arr[read].dead) arr[write++] = arr[read];
+  }
+  arr.length = write;
+}
 /** Reescala posición/velocidad/radio de una entidad tras un `resize` del canvas. */
 function rescaleEntity(
   o: { x: number; y: number; vx?: number; vy?: number; radius?: number },
@@ -495,7 +517,7 @@ export function createAsteroidsEngine(
     if (state === "dead") {
       deadTimer -= dt;
       particles.forEach((p) => p.update(dt));
-      particles = particles.filter((p) => !p.dead);
+      compactAlive(particles);
       asteroids.forEach((a) => a.update(dt));
       if (deadTimer <= 0) {
         state = "playing";
@@ -511,11 +533,12 @@ export function createAsteroidsEngine(
     asteroids.forEach((a) => a.update(dt));
     particles.forEach((p) => p.update(dt));
     powerUps.forEach((p) => p.update(dt));
-    bullets = bullets.filter((b) => !b.dead);
-    particles = particles.filter((p) => !p.dead);
-    powerUps = powerUps.filter((p) => !p.dead);
+    compactAlive(bullets);
+    compactAlive(particles);
+    compactAlive(powerUps);
     for (const p of powerUps) {
-      if (!p.dead && dist(ship, p) < ship.radius + p.radius) {
+      const rr = ship.radius + p.radius;
+      if (distSq(ship, p) < rr * rr) {
         p.dead = true;
         ship.tripleShot = POWERUP_DURATION;
         callbacks.onTripleShotChange(POWERUP_DURATION);
@@ -524,7 +547,7 @@ export function createAsteroidsEngine(
     const newAsteroids: Asteroid[] = [];
     for (const b of bullets) {
       for (const a of asteroids) {
-        if (!a.dead && !b.dead && dist(b, a) < a.radius) {
+        if (!a.dead && !b.dead && distSq(b, a) < a.radius * a.radius) {
           b.dead = true;
           a.dead = true;
           setScore(score + POINTS[a.size]);
@@ -541,11 +564,13 @@ export function createAsteroidsEngine(
         }
       }
     }
-    asteroids = asteroids.filter((a) => !a.dead).concat(newAsteroids);
-    bullets = bullets.filter((b) => !b.dead);
+    compactAlive(asteroids);
+    asteroids.push(...newAsteroids);
+    compactAlive(bullets);
     if (ship.invincible <= 0) {
       for (const a of asteroids) {
-        if (dist(ship, a) < ship.radius + a.radius * 0.82) {
+        const rr = ship.radius + a.radius * 0.82;
+        if (distSq(ship, a) < rr * rr) {
           killShip();
           break;
         }
@@ -566,18 +591,31 @@ export function createAsteroidsEngine(
   // ── Loop ──
   let rafId: number | null = null;
   let lastTime: number | null = null;
+  // Mientras está en pausa la escena no cambia, así que no hay nada nuevo que
+  // pintar: `drawnPausedFrame` evita repetir el mismo `draw()` en cada rAF
+  // (~60-100+ veces por segundo) mientras `paused` se mantiene `true`. Se
+  // resetea a `false` en `setPaused` para forzar exactamente un redibujado al
+  // pausar (por si el frame previo quedó a mitad de una transición) y al
+  // reanudar el loop vuelve a dibujar todos los frames con normalidad.
+  let drawnPausedFrame = false;
   function loop(ts: number) {
     rafId = requestAnimationFrame(loop);
     const dt = lastTime === null ? 0 : Math.min((ts - lastTime) / 1000, 0.05);
     lastTime = ts;
-    if (!paused) update(dt);
-    draw();
+    if (!paused) {
+      update(dt);
+      draw();
+    } else if (!drawnPausedFrame) {
+      draw();
+      drawnPausedFrame = true;
+    }
   }
   initGame();
   rafId = requestAnimationFrame(loop);
   return {
     setPaused(next: boolean) {
       paused = next;
+      drawnPausedFrame = false;
     },
     forceGameOver() {
       if (state === "gameover") return;

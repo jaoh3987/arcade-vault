@@ -316,6 +316,9 @@ export function createArkanoidEngine(
   function applyPaused(next: boolean) {
     if (paused === next) return;
     paused = next;
+    // Al pausar, todavía falta dibujar el frame "congelado" una vez; el loop
+    // lo hace y luego deja de invocar `draw()` mientras siga en pausa.
+    if (paused) needsDraw = true;
     callbacks.onPauseChange(paused);
   }
   function initPaddle() {
@@ -469,12 +472,21 @@ export function createArkanoidEngine(
   let lastTime: number | null = null;
   let started = false;
   let destroyed = false;
+  // Mientras está en pausa la escena no cambia, así que solo hace falta un
+  // `draw()` más al entrar en pausa (para "congelar" el frame visible);
+  // los siguientes frames del rAF se saltan el dibujado hasta reanudar.
+  let needsDraw = true;
   function loop(ts: number) {
     rafId = requestAnimationFrame(loop);
     const dt = lastTime === null ? 0 : Math.min((ts - lastTime) / 1000, 0.05);
     lastTime = ts;
-    if (!paused) update(dt);
-    draw();
+    if (!paused) {
+      update(dt);
+      draw();
+    } else if (needsDraw) {
+      draw();
+      needsDraw = false;
+    }
   }
   function start() {
     if (destroyed || started) return;
@@ -496,6 +508,10 @@ export function createArkanoidEngine(
     },
     resize(newW: number) {
       scale = newW / BASE_W;
+      // Si el resize ocurre en pausa, el loop no vuelve a llamar `update()`;
+      // fuerza un `draw()` más para que el frame congelado refleje la nueva
+      // escala en vez de quedar con el tamaño anterior hasta reanudar.
+      needsDraw = true;
     },
     pressAction(action: GameAction, isPressed: boolean) {
       const key = ACTION_TO_KEY[action];
