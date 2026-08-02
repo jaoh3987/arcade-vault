@@ -2,11 +2,13 @@
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
-/** Usuario con sesión activa, combinando `auth.users` con `profiles.username`. */
+/** Usuario con sesión activa, combinando `auth.users` con `profiles`. */
 export interface SessionUser {
   id: string;
   email: string;
   username: string;
+  /** `false` para cuentas OAuth que aún no pasaron por `/completar-perfil`. */
+  usernameConfirmed: boolean;
 }
 async function toSessionUser(
   supabase: ReturnType<typeof createClient>,
@@ -14,13 +16,14 @@ async function toSessionUser(
 ): Promise<SessionUser> {
   const { data: profile } = await supabase
     .from("profiles")
-    .select("username")
+    .select("username, username_confirmed")
     .eq("user_id", authUser.id)
     .single();
   return {
     id: authUser.id,
     email: authUser.email ?? "",
     username: profile?.username ?? "",
+    usernameConfirmed: profile?.username_confirmed ?? true,
   };
 }
 /**

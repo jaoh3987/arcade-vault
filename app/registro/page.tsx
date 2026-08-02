@@ -2,6 +2,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+/** Proveedores OAuth soportados por los botones sociales. */
+type OAuthProvider = "google" | "github";
 /** Traduce errores comunes de `signUp` a mensajes en español para el usuario. */
 function translateSignUpError(message: string): string {
   if (/duplicate key value|already registered|already exists/i.test(message)) {
@@ -20,6 +22,7 @@ export default function Registro() {
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState<OAuthProvider | null>(null);
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
@@ -47,6 +50,19 @@ export default function Registro() {
       return;
     }
     setSent(true);
+  };
+  const signInWithOAuth = async (provider: OAuthProvider) => {
+    setError(null);
+    setOauthLoading(provider);
+    const supabase = createClient();
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+    if (oauthError) {
+      setOauthLoading(null);
+      setError("No se pudo iniciar sesión con ese proveedor.");
+    }
   };
   if (sent) {
     return (
@@ -154,6 +170,25 @@ export default function Registro() {
             </div>
           )}
         </form>
+        <div className="auth-divider">O CONTINÚA CON</div>
+        <div className="social">
+          <button
+            className="btn ghost"
+            type="button"
+            onClick={() => signInWithOAuth("google")}
+            disabled={oauthLoading !== null}
+          >
+            {oauthLoading === "google" ? "CONECTANDO…" : "◆ GOOGLE"}
+          </button>
+          <button
+            className="btn ghost"
+            type="button"
+            onClick={() => signInWithOAuth("github")}
+            disabled={oauthLoading !== null}
+          >
+            {oauthLoading === "github" ? "CONECTANDO…" : "▣ GITHUB"}
+          </button>
+        </div>
         <div
           style={{
             marginTop: 18,

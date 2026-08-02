@@ -1,17 +1,21 @@
 "use client";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-export default function Login() {
+/** Proveedores OAuth soportados por los botones sociales. */
+type OAuthProvider = "google" | "github";
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(searchParams.get("error"));
   const [unverified, setUnverified] = useState(false);
   const [sending, setSending] = useState(false);
   const [resending, setResending] = useState(false);
   const [resent, setResent] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState<OAuthProvider | null>(null);
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
@@ -47,6 +51,19 @@ export default function Login() {
   };
   const playAsGuest = () => {
     router.push("/biblioteca");
+  };
+  const signInWithOAuth = async (provider: OAuthProvider) => {
+    setError(null);
+    setOauthLoading(provider);
+    const supabase = createClient();
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+    if (oauthError) {
+      setOauthLoading(null);
+      setError("No se pudo iniciar sesión con ese proveedor.");
+    }
   };
   return (
     <div className="av-auth-wrap fade-in">
@@ -135,11 +152,21 @@ export default function Login() {
         </button>
         <div className="auth-divider">O CONTINÚA CON</div>
         <div className="social">
-          <button className="btn ghost" type="button">
-            ◆ GOOGLE
+          <button
+            className="btn ghost"
+            type="button"
+            onClick={() => signInWithOAuth("google")}
+            disabled={oauthLoading !== null}
+          >
+            {oauthLoading === "google" ? "CONECTANDO…" : "◆ GOOGLE"}
           </button>
-          <button className="btn ghost" type="button">
-            ▣ GITHUB
+          <button
+            className="btn ghost"
+            type="button"
+            onClick={() => signInWithOAuth("github")}
+            disabled={oauthLoading !== null}
+          >
+            {oauthLoading === "github" ? "CONECTANDO…" : "▣ GITHUB"}
           </button>
         </div>
         <div
@@ -155,5 +182,12 @@ export default function Login() {
         </div>
       </div>
     </div>
+  );
+}
+export default function Login() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
   );
 }

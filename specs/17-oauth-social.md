@@ -1,6 +1,6 @@
 # SPEC 17 — Inicio de sesión con Google y GitHub (OAuth)
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 16 (Autenticación real con Supabase Auth — núcleo)
 > **Fecha:** 2026-08-02
 > **Objetivo:** Convertir los botones decorativos de Google y GitHub de `/login` y `/registro` en inicio de sesión real vía Supabase Auth OAuth, resolviendo el `username` del perfil para las cuentas creadas por esta vía.
