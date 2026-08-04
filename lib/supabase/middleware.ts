@@ -35,3 +35,22 @@ export async function updateSession(request: NextRequest) {
   await supabase.auth.getUser();
   return response;
 }
+/**
+ * Obtiene el usuario autenticado (revalidado contra Supabase Auth, no solo
+ * leído de cookie) para proteger rutas puntuales en `proxy.ts`.
+ */
+export async function getSessionUserFromRequest(request: NextRequest) {
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll() {},
+      },
+    },
+  );
+  return supabase.auth.getUser();
+}

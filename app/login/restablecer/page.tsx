@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { getPasswordError } from "@/lib/validation";
 export default function RestablecerContrasena() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -31,6 +32,11 @@ export default function RestablecerContrasena() {
     setError(null);
     if (pass !== confirmPass) {
       setError("Las contraseñas no coinciden.");
+      return;
+    }
+    const passwordError = getPasswordError(pass);
+    if (passwordError) {
+      setError(passwordError);
       return;
     }
     setSending(true);
