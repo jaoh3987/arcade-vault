@@ -26,6 +26,7 @@ Una línea por agente; el detalle completo (alcance, prohibiciones, flujo) vive 
 - `skin-designer` — garantiza al menos 3 skins (clasico/neon/retro) por juego jugable. Bitácora: `references/skins-status.md`. → `.claude/agents/skin-designer.md`
 - `mobile-porter` — audita e implementa el responsive móvil del resto de la app, una ruta por corrida. Bitácora: `references/mobile-status.md`. → `.claude/agents/mobile-porter.md`
 - `game-performance-booster` — audita e implementa el rendimiento de un juego, uno por corrida. Bitácora: `references/performance-status.md`. → `.claude/agents/game-performance-booster.md`
+- `security-auditor` — audita la postura de seguridad de app y base de datos, un área por corrida; arregla lo de bajo riesgo, escala lo que toca RLS/Auth/datos. Bitácora: `references/security-status.md`. → `.claude/agents/security-auditor.md`
 
 Flujo típico de juego nuevo: `game-planner` → `/spec-juego` (o `game-jam` si no hay fuente vanilla que portar) → `/spec-impl-game`.
 

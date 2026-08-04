@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { getPasswordError } from "@/lib/validation";
 /** Proveedores OAuth soportados por los botones sociales. */
 type OAuthProvider = "google" | "github";
 /** Traduce errores comunes de `signUp` a mensajes en español para el usuario. */
@@ -32,6 +33,11 @@ export default function Registro() {
     }
     if (pass !== confirmPass) {
       setError("Las contraseñas no coinciden.");
+      return;
+    }
+    const passwordError = getPasswordError(pass);
+    if (passwordError) {
+      setError(passwordError);
       return;
     }
     setSending(true);
